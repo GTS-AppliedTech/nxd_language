@@ -629,32 +629,30 @@ pub fn expected_call_argument_type_at_position(
 ) -> Option<String> {
     let (function_name, argument_index) = call_argument_at_position(source, line, column)?;
 
-    let source_line = source.lines().nth(line.saturating_sub(1) as usize)?;
-
-    let cursor = column.saturating_sub(1) as usize;
-
-    let cursor_byte_offset: usize = source
-        .lines()
-        .take(line.saturating_sub(1) as usize)
-        .map(|line| line.len() + 1)
-        .sum::<usize>()
-        + source_line
-            .chars()
-            .take(cursor)
-            .map(char::len_utf8)
-            .sum::<usize>();
-
     let mut completion_source = source.to_string();
 
-    completion_source.insert_str(cursor_byte_offset, "0)");
+    let line_index = line.saturating_sub(1) as usize;
 
-    let (module, ast_types, functions, _) = parse_with_diagnostics(&completion_source).ok()?;
+    let line_start: usize = source
+        .lines()
+        .take(line_index)
+        .map(|line| line.len() + 1)
+        .sum();
 
-    let ir_root = build_ir(&module, &ast_types, &functions);
+    let source_line = source.lines().nth(line_index)?;
 
-    let tooling = tooling_analysis_from_ir(&ir_root).ok()?;
+    let line_end = line_start + source_line.len();
 
-    let function = tooling.functions.get(&function_name)?;
+    completion_source.replace_range(line_start..line_end, "");
 
-    function.params.get(argument_index).cloned()
+    let (_, _, functions, _) = parse_with_diagnostics(&completion_source).ok()?;
+
+    let function = functions
+        .iter()
+        .find(|function| function.name == function_name)?;
+
+    function
+        .params
+        .get(argument_index)
+        .map(|param| param.ty.clone())
 }
