@@ -587,3 +587,74 @@ pub fn expected_binary_type_at_position(source: &str, line: u32, column: u32) ->
 
     scope_symbol_type(source, line, column, &left)
 }
+
+fn call_argument_at_position(source: &str, line: u32, column: u32) -> Option<(String, usize)> {
+    let source_line = source.lines().nth(line.saturating_sub(1) as usize)?;
+
+    let cursor = column.saturating_sub(1) as usize;
+
+    let prefix: String = source_line.chars().take(cursor).collect();
+
+    let open_paren = prefix.rfind('(')?;
+
+    let before_paren = prefix[..open_paren].trim_end();
+
+    let function_name = before_paren
+        .chars()
+        .rev()
+        .take_while(|character| character.is_ascii_alphanumeric() || *character == '_')
+        .collect::<String>()
+        .chars()
+        .rev()
+        .collect::<String>();
+
+    if function_name.is_empty() {
+        return None;
+    }
+
+    let arguments = &prefix[open_paren + 1..];
+
+    let argument_index = arguments
+        .chars()
+        .filter(|character| *character == ',')
+        .count();
+
+    Some((function_name, argument_index))
+}
+
+pub fn expected_call_argument_type_at_position(
+    source: &str,
+    line: u32,
+    column: u32,
+) -> Option<String> {
+    let (function_name, argument_index) = call_argument_at_position(source, line, column)?;
+
+    let source_line = source.lines().nth(line.saturating_sub(1) as usize)?;
+
+    let cursor = column.saturating_sub(1) as usize;
+
+    let cursor_byte_offset: usize = source
+        .lines()
+        .take(line.saturating_sub(1) as usize)
+        .map(|line| line.len() + 1)
+        .sum::<usize>()
+        + source_line
+            .chars()
+            .take(cursor)
+            .map(char::len_utf8)
+            .sum::<usize>();
+
+    let mut completion_source = source.to_string();
+
+    completion_source.insert_str(cursor_byte_offset, "0)");
+
+    let (module, ast_types, functions, _) = parse_with_diagnostics(&completion_source).ok()?;
+
+    let ir_root = build_ir(&module, &ast_types, &functions);
+
+    let tooling = tooling_analysis_from_ir(&ir_root).ok()?;
+
+    let function = tooling.functions.get(&function_name)?;
+
+    function.params.get(argument_index).cloned()
+}
