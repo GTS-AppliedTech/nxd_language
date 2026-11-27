@@ -306,6 +306,8 @@ pub fn scope_completion_words(
 
     let mut completion_source = source.to_string();
 
+    let call_argument_context = call_argument_at_position(source, line, column);
+
     let line_prefix: String = source_line.chars().take(cursor).collect();
 
     let partial_identifier_length = line_prefix
@@ -328,6 +330,9 @@ pub fn scope_completion_words(
         completion_source.insert_str(cursor_byte_offset, placeholder);
     }
 
+    if call_argument_context.is_some() {
+        completion_source.insert_str(cursor_byte_offset + placeholder.len(), ")");
+    }
     let (module, ast_types, functions, _) = parse_with_diagnostics(&completion_source).ok()?;
 
     let ir_root = build_ir(&module, &ast_types, &functions);
