@@ -317,21 +317,38 @@ pub fn scope_completion_words(
         .map(char::len_utf8)
         .sum::<usize>();
 
-    let binary_placeholder =
-        binary_left_target_at_position(source, line, column).map(|(left, _)| left);
-
-    let placeholder = binary_placeholder.as_deref().unwrap_or("0");
-
-    if partial_identifier_length > 0 {
-        let partial_identifier_start = cursor_byte_offset.checked_sub(partial_identifier_length)?;
-
-        completion_source.replace_range(partial_identifier_start..cursor_byte_offset, placeholder);
-    } else {
-        completion_source.insert_str(cursor_byte_offset, placeholder);
-    }
-
     if call_argument_context.is_some() {
-        completion_source.insert_str(cursor_byte_offset + placeholder.len(), ")");
+        let line_index = line.saturating_sub(1) as usize;
+
+        let line_start: usize = source
+            .lines()
+            .take(line_index)
+            .map(|line| line.len() + 1)
+            .sum();
+
+        let line_end = line_start + source_line.len();
+
+        let indentation: String = source_line
+            .chars()
+            .take_while(|character| character.is_whitespace())
+            .collect();
+
+        completion_source.replace_range(line_start..line_end, &format!("{}0", indentation));
+    } else {
+        let binary_placeholder =
+            binary_left_target_at_position(source, line, column).map(|(left, _)| left);
+
+        let placeholder = binary_placeholder.as_deref().unwrap_or("0");
+
+        if partial_identifier_length > 0 {
+            let partial_identifier_start =
+                cursor_byte_offset.checked_sub(partial_identifier_length)?;
+
+            completion_source
+                .replace_range(partial_identifier_start..cursor_byte_offset, placeholder);
+        } else {
+            completion_source.insert_str(cursor_byte_offset, placeholder);
+        }
     }
     let (module, ast_types, functions, _) = parse_with_diagnostics(&completion_source).ok()?;
 
