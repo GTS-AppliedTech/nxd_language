@@ -492,6 +492,29 @@ fn binary_left_target_at_position(
     Some((left, operator))
 }
 
+pub fn operator_expected_at_position(source: &str, line: u32, column: u32) -> bool {
+    let Some(source_line) = source.lines().nth(line.saturating_sub(1) as usize) else {
+        return false;
+    };
+
+    let cursor = column.saturating_sub(1) as usize;
+
+    let prefix: String = source_line.chars().take(cursor).collect();
+
+    let prefix = prefix.trim_end();
+
+    let Some(last) = prefix.split_whitespace().last() else {
+        return false;
+    };
+
+    if last.ends_with('(') || last.ends_with(',') {
+        return false;
+    }
+
+    last.chars()
+        .all(|character| character.is_ascii_alphanumeric() || character == '_' || character == '.')
+}
+
 fn scope_symbol_type(source: &str, line: u32, column: u32, name: &str) -> Option<String> {
     scope_completion_words(source, line, column)?
         .into_iter()
