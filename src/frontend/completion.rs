@@ -464,106 +464,6 @@ pub fn member_completion_words(source: &str, line: u32, column: u32) -> Option<V
     None
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn completes_struct_members() {
-        let source = r#"
-MODULE TEST
-
-TYPE PERSON STRUCT:
-    NAME: string
-    AGE: int
-
-FUNC MAIN():
-    LET P SET PERSON {
-        NAME: "Gabriel",
-        AGE: 42
-    }
-
-    P.
-"#;
-
-        let line = source.lines().position(|line| line.trim() == "P.").unwrap() as u32 + 1;
-
-        let column = source
-            .lines()
-            .nth((line - 1) as usize)
-            .unwrap()
-            .chars()
-            .count() as u32
-            + 1;
-
-        let target = member_target_at_position(source, line, column);
-
-        assert_eq!(target, Some("P".to_string()));
-
-        let words = member_completion_words(source, line, column);
-
-        assert_eq!(words, Some(vec!["AGE".to_string(), "NAME".to_string(),]));
-    }
-
-    #[test]
-    fn detects_object_initializer_type() {
-        let source = r#"
-    MODULE TEST
-
-    TYPE PERSON STRUCT:
-        NAME: string
-        AGE: int
-
-    FUNC MAIN():
-        LET P SET PERSON {
-            NAME: "gabriel",
-
-        }
-    "#;
-
-        let line = source
-            .lines()
-            .position(|line| line.contains("NAME: \"gabriel\""))
-            .unwrap() as u32
-            + 2;
-
-        let column = 1;
-
-        let type_name = object_initializer_type_at_position(source, line, column);
-
-        assert_eq!(type_name, Some("PERSON".to_string()));
-    }
-
-    #[test]
-    fn completes_remaining_object_initializer_fields() {
-        let source = r#"
-    MODULE TEST
-
-    TYPE PERSON STRUCT:
-        NAME: string
-        AGE: int
-
-    FUNC MAIN():
-        LET P SET PERSON {
-            NAME: "gabriel",
-
-        }
-    "#;
-
-        let line = source
-            .lines()
-            .position(|line| line.contains("NAME: \"gabriel\""))
-            .unwrap() as u32
-            + 2;
-
-        let column = 1;
-
-        let words = object_initializer_completion_words(source, line, column);
-
-        assert_eq!(words, Some(vec!["AGE".to_string()]));
-    }
-}
-
 fn binary_left_target_at_position(
     source: &str,
     line: u32,
@@ -677,4 +577,180 @@ pub fn expected_call_argument_type_at_position(
         .params
         .get(argument_index)
         .map(|param| param.ty.clone())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn completes_struct_members() {
+        let source = r#"
+MODULE TEST
+
+TYPE PERSON STRUCT:
+    NAME: string
+    AGE: int
+
+FUNC MAIN():
+    LET P SET PERSON {
+        NAME: "Gabriel",
+        AGE: 42
+    }
+
+    P.
+"#;
+
+        let line = source.lines().position(|line| line.trim() == "P.").unwrap() as u32 + 1;
+
+        let column = source
+            .lines()
+            .nth((line - 1) as usize)
+            .unwrap()
+            .chars()
+            .count() as u32
+            + 1;
+
+        let target = member_target_at_position(source, line, column);
+
+        assert_eq!(target, Some("P".to_string()));
+
+        let words = member_completion_words(source, line, column);
+
+        assert_eq!(words, Some(vec!["AGE".to_string(), "NAME".to_string(),]));
+    }
+
+    #[test]
+    fn detects_object_initializer_type() {
+        let source = r#"
+    MODULE TEST
+
+    TYPE PERSON STRUCT:
+        NAME: string
+        AGE: int
+
+    FUNC MAIN():
+        LET P SET PERSON {
+            NAME: "gabriel",
+
+        }
+    "#;
+
+        let line = source
+            .lines()
+            .position(|line| line.contains("NAME: \"gabriel\""))
+            .unwrap() as u32
+            + 2;
+
+        let column = 1;
+
+        let type_name = object_initializer_type_at_position(source, line, column);
+
+        assert_eq!(type_name, Some("PERSON".to_string()));
+    }
+
+    #[test]
+    fn completes_remaining_object_initializer_fields() {
+        let source = r#"
+    MODULE TEST
+
+    TYPE PERSON STRUCT:
+        NAME: string
+        AGE: int
+
+    FUNC MAIN():
+        LET P SET PERSON {
+            NAME: "gabriel",
+
+        }
+    "#;
+
+        let line = source
+            .lines()
+            .position(|line| line.contains("NAME: \"gabriel\""))
+            .unwrap() as u32
+            + 2;
+
+        let column = 1;
+
+        let words = object_initializer_completion_words(source, line, column);
+
+        assert_eq!(words, Some(vec!["AGE".to_string()]));
+    }
+
+    #[test]
+    fn detects_expected_first_call_argument_type() {
+        let source = r#"
+    MODULE TEST
+
+    FUNC CALCULATE(X: float, Y: float):
+        RETURN X ADD Y
+
+    FUNC MAIN():
+        LET TOTAL SET 20
+        CONST TAX SET 9.75
+        LET NAME SET "Widget"
+
+        CALCULATE(
+    "#;
+
+        let line = source
+            .lines()
+            .position(|source_line| source_line.trim() == "CALCULATE(")
+            .expect("call line should exist") as u32
+            + 1;
+
+        let column = source
+            .lines()
+            .nth((line - 1) as usize)
+            .expect("call line should exist")
+            .chars()
+            .count() as u32
+            + 1;
+
+        assert_eq!(
+            expected_call_argument_type_at_position(source, line, column,),
+            Some("float".to_string()),
+        );
+    }
+
+    #[test]
+    fn completes_scope_inside_first_call_argument() {
+        let source = r#"
+    MODULE TEST
+
+    FUNC CALCULATE(X: float, Y: float):
+        RETURN X ADD Y
+
+    FUNC MAIN():
+        LET TOTAL SET 20
+        CONST TAX SET 9.75
+        LET NAME SET "Widget"
+
+        CALCULATE(
+    "#;
+
+        let line = source
+            .lines()
+            .position(|source_line| source_line.trim() == "CALCULATE(")
+            .expect("call line should exist") as u32
+            + 1;
+
+        let column = source
+            .lines()
+            .nth((line - 1) as usize)
+            .expect("call line should exist")
+            .chars()
+            .count() as u32
+            + 1;
+
+        let completions =
+            scope_completion_words(source, line, column).expect("scope completion should recover");
+
+        let names: Vec<_> = completions.iter().map(|item| item.name.as_str()).collect();
+
+        assert!(names.contains(&"TOTAL"));
+        assert!(names.contains(&"TAX"));
+        assert!(names.contains(&"NAME"));
+    }
 }
