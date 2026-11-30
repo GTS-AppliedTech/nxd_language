@@ -475,7 +475,9 @@ fn binary_left_target_at_position(
 
     let prefix: String = source_line.chars().take(cursor).collect();
 
-    let parts: Vec<&str> = prefix.split_whitespace().collect();
+    let argument_expression = prefix.rsplit(['(', ',']).next()?.trim();
+
+    let parts: Vec<&str> = argument_expression.split_whitespace().collect();
 
     let operator_index = parts
         .iter()
@@ -501,13 +503,19 @@ pub fn operator_expected_at_position(source: &str, line: u32, column: u32) -> bo
 
     let prefix: String = source_line.chars().take(cursor).collect();
 
-    let prefix = prefix.trim_end();
+    let argument_expression = prefix.rsplit(['(', ',']).next().unwrap_or("").trim();
 
-    let Some(last) = prefix.split_whitespace().last() else {
+    let Some(last) = argument_expression.split_whitespace().last() else {
         return false;
     };
 
-    if last.ends_with('(') || last.ends_with(',') {
+    let is_operator = TOKEN_SPEC
+        .iter()
+        .filter(|rule| rule.kind == TokenKind::Op)
+        .flat_map(|rule| rule.pattern.split('|'))
+        .any(|operator| operator == last);
+
+    if is_operator {
         return false;
     }
 
