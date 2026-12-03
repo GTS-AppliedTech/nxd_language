@@ -14,16 +14,14 @@
 
 # CP004 COMPILER DIAGNOSTICS - CODES & SUBCODES
 
-### **COMPILER SPECIFIC ERROR CODES**
+### **COMPILER SPECIFIC ERROR CODES:**
 
 - NXD-LSP0001 Rust semantic compiler has not been built
 - NXD-LSP0002 Rust semantic validation failed
 - NXD-LSP0003 Invalid semantic diagnostic response: {error}
 
 
-### **PARSER CODES**
-
-##### *ERROR CODES:*
+### **PARSER CODES:**
 
 - NXD-P1001 Expected {kind}, got {}
 - NXD-P1002 Expected {val}, got {}
@@ -49,7 +47,7 @@
 - NXD-P1014 Expected an indented block
 - NXD-P1015 Unexpected indentation
 
-### *WARNING CODES:*
+### **WARNING CODES:**
 
 - NXD-W2001 Variable '<name>' declared but never used 
 - NXD-W2002 Unreachable code
@@ -63,9 +61,7 @@
 - NXD-W2010 'CONST' '{}' declared but never used.
 
 
-### **SEMANTICS CODES**
-
-##### *ERROR CODES:*
+### **SEMANTICS CODES:**
 
 - NXD-S3001 Undefined symbol
 - NXD-S3002 Type mismatch
