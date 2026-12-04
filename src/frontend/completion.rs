@@ -346,10 +346,14 @@ pub fn scope_completion_words(
 
             completion_source
                 .replace_range(partial_identifier_start..cursor_byte_offset, placeholder);
+        } else if operator_expected_at_position(source, line, column) {
+            // A complete operand precedes the cursor.
+            // Preserve it instead of appending an invalid placeholder.
         } else {
             completion_source.insert_str(cursor_byte_offset, placeholder);
         }
     }
+
     let (module, ast_types, functions, _) = parse_with_diagnostics(&completion_source).ok()?;
 
     let ir_root = build_ir(&module, &ast_types, &functions);
@@ -532,6 +536,27 @@ fn scope_symbol_type(source: &str, line: u32, column: u32, name: &str) -> Option
         .into_iter()
         .find(|item| item.name == name)
         .map(|item| item.ty)
+}
+
+pub fn operator_left_operand_type_at_position(
+    source: &str,
+    line: u32,
+    column: u32,
+) -> Option<String> {
+    if !operator_expected_at_position(source, line, column) {
+        return None;
+    }
+
+    let source_line = source.lines().nth(line.saturating_sub(1) as usize)?;
+    let cursor = column.saturating_sub(1) as usize;
+
+    let prefix: String = source_line.chars().take(cursor).collect();
+
+    let expression = prefix.rsplit(['(', ',']).next()?.trim_end();
+
+    let operand = expression.split_whitespace().last()?;
+
+    scope_symbol_type(source, line, column, operand)
 }
 
 pub fn completion_type_compatible(expected: &str, candidate: &str) -> bool {
@@ -787,5 +812,77 @@ FUNC MAIN():
         assert!(names.contains(&"TOTAL"));
         assert!(names.contains(&"TAX"));
         assert!(names.contains(&"NAME"));
+    }
+
+    #[test]
+    fn completes_boolean_scope_with_types() {
+        let source = r#"
+    MODULE TEST
+
+    FUNC MAIN():
+        LET ACTIVE SET true
+        LET READY SET false
+
+        ACTIVE
+    "#;
+
+        let line = source
+            .lines()
+            .position(|line| line.trim() == "ACTIVE")
+            .unwrap() as u32
+            + 1;
+
+        let column = source
+            .lines()
+            .nth((line - 1) as usize)
+            .unwrap()
+            .chars()
+            .count() as u32
+            + 1;
+
+        let completions = scope_completion_words(source, line, column)
+            .expect("Boolean scope completion should recover");
+
+        assert!(
+            completions
+                .iter()
+                .any(|item| item.name == "ACTIVE" && item.ty == "bool")
+        );
+
+        assert!(
+            completions
+                .iter()
+                .any(|item| item.name == "READY" && item.ty == "bool")
+        );
+    }
+    #[test]
+    fn detects_boolean_operator_operand_type() {
+        let source = r#"
+    MODULE TEST
+
+    FUNC MAIN():
+        LET ACTIVE SET true
+        LET READY SET false
+
+        ACTIVE 
+    "#;
+
+        let line = source
+            .lines()
+            .position(|line| line.trim() == "ACTIVE")
+            .unwrap() as u32
+            + 1;
+
+        let column = source
+            .lines()
+            .nth((line - 1) as usize)
+            .unwrap()
+            .chars()
+            .count() as u32
+            + 1;
+
+        let result = operator_left_operand_type_at_position(source, line, column);
+
+        assert_eq!(result.as_deref(), Some("bool"));
     }
 }
