@@ -503,6 +503,10 @@ pub fn operator_expected_at_position(source: &str, line: u32, column: u32) -> bo
 
     let prefix: String = source_line.chars().take(cursor).collect();
 
+    if !prefix.ends_with(char::is_whitespace) {
+        return false;
+    }
+
     let argument_expression = prefix.rsplit(['(', ',']).next().unwrap_or("").trim();
 
     let Some(last) = argument_expression.split_whitespace().last() else {
