@@ -544,16 +544,22 @@ impl Analyzer {
                     "EQ" | "NEQ" | "GT" | "GTE" | "LT" | "LTE" => {
                         let right = self.analyze_expr(&binary.right, is_async)?;
 
-                        check_type(&left, &right).map_err(|error| match error {
-                            SemanticError::TypeMismatch {
-                                expected, actual, ..
-                            } => SemanticError::TypeMismatch {
-                                expected,
-                                actual,
-                                span: Some(binary.span.clone()),
-                            },
-                            other => other,
-                        })?;
+                        let mixed_numeric = matches!(left.as_str(), "int" | "float")
+                            && matches!(right.as_str(), "int" | "float");
+
+                        if !mixed_numeric {
+                            check_type(&left, &right).map_err(|error| match error {
+                                SemanticError::TypeMismatch {
+                                    expected, actual, ..
+                                } => SemanticError::TypeMismatch {
+                                    expected,
+                                    actual,
+                                    span: Some(binary.span.clone()),
+                                },
+                                other => other,
+                            })?;
+                        }
+
                         let supported = match binary.kind.as_str() {
                             "EQ" | "NEQ" => {
                                 matches!(left.as_str(), "int" | "float" | "string" | "bool")
