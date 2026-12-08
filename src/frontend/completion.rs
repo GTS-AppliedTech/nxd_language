@@ -383,9 +383,7 @@ pub fn scope_completion_words(
         function_tooling
             .variables
             .iter()
-            .filter(|(_, symbol)| {
-                symbol.span.line < line || (symbol.span.line == line && symbol.span.column < column)
-            })
+            .filter(|(_, symbol)| symbol.span.line < line)
             .map(|(name, symbol)| ScopeCompletion {
                 name: name.clone(),
                 ty: symbol.ty.clone(),
@@ -996,6 +994,11 @@ FUNC MAIN():
         assert!(
             completions.iter().any(|item| item.name == "TOTAL"),
             "TOTAL should be available after LET RESULT SET"
+        );
+
+        assert!(
+            !completions.iter().any(|item| item.name == "RESULT"),
+            "RESULT must not be suggested inside its own initializer"
         );
     }
 }
