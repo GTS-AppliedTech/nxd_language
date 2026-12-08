@@ -1,6 +1,7 @@
 use crate::diagnostics::parser::parse_with_diagnostics;
 use crate::diagnostics::validation::build_ir;
 use crate::frontend::ast::nodes::{AstExpr, AstNode, AstStatement};
+use crate::frontend::lexer::scanner::lex;
 use crate::frontend::lexer::token_kind::{TOKEN_SPEC, TokenKind};
 use crate::orchestrator::tooling_analysis_from_ir;
 
@@ -527,6 +528,20 @@ pub fn operator_expected_at_position(source: &str, line: u32, column: u32) -> bo
         return false;
     }
 
+    if argument_expression.ends_with('"') {
+        if let Ok(tokens) = lex(argument_expression) {
+            if let Some(token) = tokens
+                .iter()
+                .rev()
+                .find(|token| !matches!(token.kind, TokenKind::Newline | TokenKind::Eof))
+            {
+                if token.kind == TokenKind::String {
+                    return true;
+                }
+            }
+        }
+    }
+
     last.chars()
         .all(|character| character.is_ascii_alphanumeric() || character == '_' || character == '.')
 }
@@ -549,14 +564,36 @@ pub fn operator_left_operand_type_at_position(
 
     let source_line = source.lines().nth(line.saturating_sub(1) as usize)?;
     let cursor = column.saturating_sub(1) as usize;
-
     let prefix: String = source_line.chars().take(cursor).collect();
 
-    let expression = prefix.rsplit(['(', ',']).next()?.trim_end();
+    let tokens = lex(&prefix).ok()?;
 
-    let operand = expression.split_whitespace().last()?;
+    let operand = tokens
+        .iter()
+        .rev()
+        .find(|token| !matches!(token.kind, TokenKind::Newline | TokenKind::Eof))?;
 
-    scope_symbol_type(source, line, column, operand)
+    match operand.kind {
+        TokenKind::Number => {
+            if operand.lexeme.contains('.') {
+                Some("float".to_string())
+            } else {
+                Some("int".to_string())
+            }
+        }
+
+        TokenKind::String => Some("string".to_string()),
+
+        TokenKind::LowName if matches!(operand.lexeme.as_str(), "true" | "false") => {
+            Some("bool".to_string())
+        }
+
+        TokenKind::Ident | TokenKind::LowName => {
+            scope_symbol_type(source, line, column, &operand.lexeme)
+        }
+
+        _ => None,
+    }
 }
 
 pub fn completion_type_compatible(expected: &str, candidate: &str) -> bool {
@@ -884,5 +921,37 @@ FUNC MAIN():
         let result = operator_left_operand_type_at_position(source, line, column);
 
         assert_eq!(result.as_deref(), Some("bool"));
+    }
+
+    #[test]
+    fn detects_literal_operator_operand_types() {
+        let cases = [
+            ("5", "int"),
+            ("5.5", "float"),
+            ("\"hello world\"", "string"),
+            ("true", "bool"),
+            ("false", "bool"),
+        ];
+
+        for (literal, expected_type) in cases {
+            let source = format!("MODULE TEST\nFUNC MAIN():\n {} \n", literal);
+
+            let line = 3;
+            let column = source
+                .lines()
+                .nth((line - 1) as usize)
+                .unwrap()
+                .chars()
+                .count() as u32
+                + 1;
+
+            let result = operator_left_operand_type_at_position(&source, line as u32, column);
+
+            assert_eq!(
+                result.as_deref(),
+                Some(expected_type),
+                "Incorrect operand type for {literal}"
+            );
+        }
     }
 }
