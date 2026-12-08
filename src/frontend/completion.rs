@@ -530,6 +530,16 @@ pub fn operator_expected_at_position(source: &str, line: u32, column: u32) -> bo
         return false;
     }
 
+    let is_keyword = TOKEN_SPEC
+        .iter()
+        .filter(|rule| rule.kind == TokenKind::Keyword)
+        .flat_map(|rule| rule.pattern.split('|'))
+        .any(|keyword| keyword == last);
+
+    if is_keyword {
+        return false;
+    }
+
     if argument_expression.ends_with('"') {
         if let Ok(tokens) = lex(argument_expression) {
             if let Some(token) = tokens
@@ -955,5 +965,37 @@ FUNC MAIN():
                 "Incorrect operand type for {literal}"
             );
         }
+    }
+
+    #[test]
+    fn completes_scope_after_let_set() {
+        let source = r#"
+    MODULE TEST
+    FUNC MAIN():
+        LET TOTAL SET 100
+        LET RESULT SET 
+    "#;
+
+        let line = source
+            .lines()
+            .position(|line| line.trim() == "LET RESULT SET")
+            .unwrap() as u32
+            + 1;
+
+        let column = source
+            .lines()
+            .nth((line - 1) as usize)
+            .unwrap()
+            .chars()
+            .count() as u32
+            + 1;
+
+        let completions = scope_completion_words(source, line, column)
+            .expect("scope completion should recover after SET");
+
+        assert!(
+            completions.iter().any(|item| item.name == "TOTAL"),
+            "TOTAL should be available after LET RESULT SET"
+        );
     }
 }
