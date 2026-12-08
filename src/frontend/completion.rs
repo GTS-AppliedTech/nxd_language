@@ -484,10 +484,12 @@ fn binary_left_target_at_position(
 
     let parts: Vec<&str> = argument_expression.split_whitespace().collect();
 
-    let operator_index = parts
-        .iter()
-        .rposition(|part| matches!(*part, "ADD" | "SUB" | "MUL" | "DIV" | "MOD"))?;
-
+    let operator_index = parts.iter().rposition(|part| {
+        matches!(
+            *part,
+            "ADD" | "SUB" | "MUL" | "DIV" | "MOD" | "EQ" | "NEQ" | "GT" | "GTE" | "LT" | "LTE"
+        )
+    })?;
     if operator_index == 0 {
         return None;
     }
