@@ -12,6 +12,7 @@ pub fn check_type(expected: &str, actual: &str) -> Result<(), SemanticError> {
         return Err(SemanticError::TypeMismatch {
             expected: expected.to_string(),
             actual: actual.to_string(),
+            span: None,
         });
     }
 
@@ -21,6 +22,7 @@ pub fn check_type(expected: &str, actual: &str) -> Result<(), SemanticError> {
     Err(SemanticError::TypeMismatch {
         expected: expected.to_string(),
         actual: actual.to_string(),
+        span: None,
     })
 }
 

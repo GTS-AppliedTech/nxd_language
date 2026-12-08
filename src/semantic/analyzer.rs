@@ -419,6 +419,7 @@ impl Analyzer {
                                 return Err(SemanticError::TypeMismatch {
                                     expected: first_type.clone(),
                                     actual: item_type,
+                                    span: None,
                                 });
                             }
                         }
@@ -543,8 +544,16 @@ impl Analyzer {
                     "EQ" | "NEQ" | "GT" | "GTE" | "LT" | "LTE" => {
                         let right = self.analyze_expr(&binary.right, is_async)?;
 
-                        check_type(&left, &right)?;
-
+                        check_type(&left, &right).map_err(|error| match error {
+                            SemanticError::TypeMismatch {
+                                expected, actual, ..
+                            } => SemanticError::TypeMismatch {
+                                expected,
+                                actual,
+                                span: Some(binary.span.clone()),
+                            },
+                            other => other,
+                        })?;
                         let supported = match binary.kind.as_str() {
                             "EQ" | "NEQ" => {
                                 matches!(left.as_str(), "int" | "float" | "string" | "bool")
@@ -573,7 +582,16 @@ impl Analyzer {
 
                     _ => {
                         let right = self.analyze_expr(&binary.right, is_async)?;
-                        check_type(&left, &right)?;
+                        check_type(&left, &right).map_err(|error| match error {
+                            SemanticError::TypeMismatch {
+                                expected, actual, ..
+                            } => SemanticError::TypeMismatch {
+                                expected,
+                                actual,
+                                span: Some(binary.span.clone()),
+                            },
+                            other => other,
+                        })?;
                         Ok(left)
                     }
                 }

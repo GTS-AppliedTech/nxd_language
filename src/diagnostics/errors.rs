@@ -1,8 +1,11 @@
+use crate::diagnostics::span::SourceSpan;
+
 #[derive(Debug)]
 pub enum SemanticError {
     TypeMismatch {
         expected: String,
         actual: String,
+        span: Option<SourceSpan>,
     },
 
     UnsupportedBinaryOperator {
@@ -146,6 +149,9 @@ impl SemanticError {
         match self {
             SemanticError::UndefinedSymbol { line, .. }
             | SemanticError::UnsupportedBinaryOperator { line, .. } => *line,
+            SemanticError::TypeMismatch {
+                span: Some(span), ..
+            } => span.line,
             _ => 1,
         }
     }
@@ -154,6 +160,9 @@ impl SemanticError {
         match self {
             SemanticError::UndefinedSymbol { column, .. }
             | SemanticError::UnsupportedBinaryOperator { column, .. } => *column,
+            SemanticError::TypeMismatch {
+                span: Some(span), ..
+            } => span.column,
             _ => 1,
         }
     }
@@ -162,6 +171,9 @@ impl SemanticError {
         match self {
             SemanticError::UndefinedSymbol { end_line, .. }
             | SemanticError::UnsupportedBinaryOperator { end_line, .. } => *end_line,
+            SemanticError::TypeMismatch {
+                span: Some(span), ..
+            } => span.end_line,
             _ => 1,
         }
     }
@@ -170,6 +182,9 @@ impl SemanticError {
         match self {
             SemanticError::UndefinedSymbol { end_column, .. }
             | SemanticError::UnsupportedBinaryOperator { end_column, .. } => *end_column,
+            SemanticError::TypeMismatch {
+                span: Some(span), ..
+            } => span.end_column,
             _ => 1,
         }
     }
@@ -179,7 +194,9 @@ impl SemanticError {
                 format!("NXD-S3001: Undefined symbol '{}'", name)
             }
 
-            SemanticError::TypeMismatch { expected, actual } => {
+            SemanticError::TypeMismatch {
+                expected, actual, ..
+            } => {
                 format!(
                     "NXD-S3002-01: Type mismatch (expected {}, got {})",
                     expected, actual
