@@ -1542,7 +1542,11 @@ impl Parser {
                 break;
             }
 
-            let op = self.eat(Some(TokenKind::Op), None)?.lexeme;
+            let token = self.eat(Some(TokenKind::Op), None)?;
+
+            let span = token.span();
+
+            let op = token.lexeme;
 
             let right = self.parse_comp()?;
 
@@ -1550,6 +1554,7 @@ impl Parser {
                 kind: op,
                 left: Box::new(left),
                 right: Box::new(right),
+                span,
             }));
         }
 
@@ -1572,7 +1577,11 @@ impl Parser {
                 break;
             }
 
-            let op = self.eat(Some(TokenKind::Op), None)?.lexeme;
+            let token = self.eat(Some(TokenKind::Op), None)?;
+
+            let span = token.span();
+
+            let op = token.lexeme;
 
             let right = if op == "IS" || op == "AS" {
                 if self.at(Some(TokenKind::LowType), None) {
@@ -1603,6 +1612,7 @@ impl Parser {
                 kind: op,
                 left: Box::new(left),
                 right: Box::new(right),
+                span,
             }));
         }
 
@@ -1621,7 +1631,11 @@ impl Parser {
                 break;
             }
 
-            let op = self.eat(Some(TokenKind::Op), None)?.lexeme;
+            let token = self.eat(Some(TokenKind::Op), None)?;
+
+            let span = token.span();
+
+            let op = token.lexeme;
 
             let right = self.parse_mul()?;
 
@@ -1629,6 +1643,7 @@ impl Parser {
                 kind: op,
                 left: Box::new(left),
                 right: Box::new(right),
+                span,
             }));
         }
 
@@ -1647,7 +1662,11 @@ impl Parser {
                 break;
             }
 
-            let op = self.eat(Some(TokenKind::Op), None)?.lexeme;
+            let token = self.eat(Some(TokenKind::Op), None)?;
+
+            let span = token.span();
+
+            let op = token.lexeme;
 
             let right = self.parse_unary()?;
 
@@ -1655,6 +1674,7 @@ impl Parser {
                 kind: op,
                 left: Box::new(left),
                 right: Box::new(right),
+                span,
             }));
         }
 

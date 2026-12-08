@@ -306,6 +306,7 @@ pub struct AstBinary {
     pub kind: String,
     pub left: Box<AstExpr>,
     pub right: Box<AstExpr>,
+    pub span: SourceSpan,
 }
 
 #[derive(Clone, Debug)]

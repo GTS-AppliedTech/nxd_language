@@ -5,6 +5,15 @@ pub enum SemanticError {
         actual: String,
     },
 
+    UnsupportedBinaryOperator {
+        operator: String,
+        operand_type: String,
+        line: u32,
+        column: u32,
+        end_line: u32,
+        end_column: u32,
+    },
+
     UndefinedSymbol {
         name: String,
         line: u32,
@@ -115,7 +124,9 @@ impl SemanticError {
         match self {
             SemanticError::UndefinedSymbol { .. } => "NXD-S3001",
 
-            SemanticError::TypeMismatch { .. } => "NXD-S3002",
+            SemanticError::TypeMismatch { .. } => "NXD-S3002-01",
+
+            SemanticError::UnsupportedBinaryOperator { .. } => "NXD-S3002-02",
 
             // ==================================================
             // ========== S3003 exists but generic constraints ==
@@ -133,36 +144,35 @@ impl SemanticError {
 
     pub fn line(&self) -> u32 {
         match self {
-            SemanticError::UndefinedSymbol { line, .. } => *line,
-
+            SemanticError::UndefinedSymbol { line, .. }
+            | SemanticError::UnsupportedBinaryOperator { line, .. } => *line,
             _ => 1,
         }
     }
 
     pub fn column(&self) -> u32 {
         match self {
-            SemanticError::UndefinedSymbol { column, .. } => *column,
-
+            SemanticError::UndefinedSymbol { column, .. }
+            | SemanticError::UnsupportedBinaryOperator { column, .. } => *column,
             _ => 1,
         }
     }
 
     pub fn end_line(&self) -> u32 {
         match self {
-            SemanticError::UndefinedSymbol { end_line, .. } => *end_line,
-
+            SemanticError::UndefinedSymbol { end_line, .. }
+            | SemanticError::UnsupportedBinaryOperator { end_line, .. } => *end_line,
             _ => 1,
         }
     }
 
     pub fn end_column(&self) -> u32 {
         match self {
-            SemanticError::UndefinedSymbol { end_column, .. } => *end_column,
-
+            SemanticError::UndefinedSymbol { end_column, .. }
+            | SemanticError::UnsupportedBinaryOperator { end_column, .. } => *end_column,
             _ => 1,
         }
     }
-
     pub fn message(&self) -> String {
         match self {
             SemanticError::UndefinedSymbol { name, .. } => {
@@ -171,11 +181,21 @@ impl SemanticError {
 
             SemanticError::TypeMismatch { expected, actual } => {
                 format!(
-                    "NXD-S3002: Type mismatch (expected {}, got {})",
+                    "NXD-S3002-01: Type mismatch (expected {}, got {})",
                     expected, actual
                 )
             }
 
+            SemanticError::UnsupportedBinaryOperator {
+                operator,
+                operand_type,
+                ..
+            } => {
+                format!(
+                    "NXD-S3002-02: Operator '{}' does not support operands of type '{}'",
+                    operator, operand_type
+                )
+            }
             SemanticError::TraitNotImplemented { trait_name, ty } => {
                 format!(
                     "NXD-S3003: Trait '{}' not implemented for '{}'",

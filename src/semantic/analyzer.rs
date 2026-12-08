@@ -540,11 +540,40 @@ impl Analyzer {
                         Ok("bool".to_string())
                     }
 
-                    _ => {
+                    "EQ" | "NEQ" | "GT" | "GTE" | "LT" | "LTE" => {
                         let right = self.analyze_expr(&binary.right, is_async)?;
 
                         check_type(&left, &right)?;
 
+                        let supported = match binary.kind.as_str() {
+                            "EQ" | "NEQ" => {
+                                matches!(left.as_str(), "int" | "float" | "string" | "bool")
+                            }
+
+                            "GT" | "GTE" | "LT" | "LTE" => {
+                                matches!(left.as_str(), "int" | "float" | "bool")
+                            }
+
+                            _ => unreachable!(),
+                        };
+
+                        if !supported {
+                            return Err(SemanticError::UnsupportedBinaryOperator {
+                                operator: binary.kind.clone(),
+                                operand_type: left,
+                                line: binary.span.line,
+                                column: binary.span.column,
+                                end_line: binary.span.end_line,
+                                end_column: binary.span.end_column,
+                            });
+                        }
+
+                        Ok("bool".to_string())
+                    }
+
+                    _ => {
+                        let right = self.analyze_expr(&binary.right, is_async)?;
+                        check_type(&left, &right)?;
                         Ok(left)
                     }
                 }

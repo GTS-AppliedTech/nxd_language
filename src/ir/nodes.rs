@@ -229,6 +229,7 @@ pub struct IRBinaryOp {
     pub kind: String, // ADD, SUB, MUL, DIV, EQ, GT, etc.
     pub left: Box<IRExpr>,
     pub right: Box<IRExpr>,
+    pub span: SourceSpan,
 }
 
 #[derive(Clone, Debug, Serialize)]

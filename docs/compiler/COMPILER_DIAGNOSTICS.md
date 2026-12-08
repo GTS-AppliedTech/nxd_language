@@ -65,7 +65,7 @@
 
 - NXD-S3001 Undefined symbol
 - NXD-S3002-01 Type mismatch
-- NXD-S3002-02 Unsupported operator '{}' for operand type.
+- NXD-S3002-02 Unsupported operator '{}' for operand type '{}'.
 - NXD-S3003 Trait not implemented*** *(See note)*
 - NXD-S3004 Invalid cast
 - NXD-S3005-01 'AWAIT' Outside 'ASYNC' function

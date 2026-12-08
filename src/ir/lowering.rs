@@ -242,6 +242,8 @@ pub fn lower_expr(ast: &AstExpr) -> IRExpr {
             left: Box::new(lower_expr(&op.left)),
 
             right: Box::new(lower_expr(&op.right)),
+
+            span: op.span.clone(),
         })),
 
         AstExpr::Unary(op) => IRExpr::Unary(Box::new(IRUnaryOp {
