@@ -4,7 +4,7 @@ use crate::diagnostics::validation::build_ir;
 use crate::frontend::completion::resolve_tooling_symbol_at_position;
 use crate::frontend::lexer::scanner::lex;
 use crate::frontend::lexer::token_kind::TokenKind;
-use crate::orchestrator::tooling_analysis_from_ir;
+use crate::orchestrator::tooling_analysis_partial_from_ir;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SemanticTokenKind {
@@ -54,13 +54,12 @@ pub fn collect_semantic_tokens(source: &str) -> Vec<SemanticToken> {
         })
         .unwrap_or_default();
 
-    let tooling =
-        parse_with_diagnostics(source)
-            .ok()
-            .and_then(|(module, ast_types, functions, _)| {
-                let ir_root = build_ir(&module, &ast_types, &functions);
-                tooling_analysis_from_ir(&ir_root).ok()
-            });
+    let tooling = parse_with_diagnostics(source)
+        .ok()
+        .map(|(module, ast_types, functions, _)| {
+            let ir_root = build_ir(&module, &ast_types, &functions);
+            tooling_analysis_partial_from_ir(&ir_root)
+        });
 
     tokens
         .iter()

@@ -25,6 +25,15 @@ fn analyze_ir_with_symbols(ir_root: &IRRoot) -> Result<Analyzer, SemanticError> 
     Ok(analyzer)
 }
 
+fn analyze_ir_for_tooling(ir_root: &IRRoot) -> Analyzer {
+    let traits = TraitRegistry::from_ir(&ir_root.traits, &ir_root.impls);
+    let mut analyzer = Analyzer::new(traits);
+
+    analyzer.analyze_for_tooling(ir_root);
+
+    analyzer
+}
+
 pub fn definition_from_ir(ir_root: &IRRoot, symbol: &str) -> Result<String, String> {
     let analyzer = analyze_ir_with_symbols(ir_root).map_err(|error| error.message())?;
 
@@ -264,4 +273,23 @@ pub fn tooling_analysis_from_ir(ir_root: &IRRoot) -> Result<ToolingAnalysis, Str
     }
 
     Ok(tooling)
+}
+
+pub fn tooling_analysis_partial_from_ir(ir_root: &IRRoot) -> ToolingAnalysis {
+    let analyzer = analyze_ir_for_tooling(ir_root);
+    let mut tooling = analyzer.tooling;
+
+    for type_decl in &ir_root.types {
+        if let IRTypeDecl::Struct(struct_decl) = type_decl {
+            let fields = struct_decl
+                .fields
+                .iter()
+                .map(|field| (field.name.clone(), field.ty.clone()))
+                .collect();
+
+            tooling.types.insert(struct_decl.name.clone(), fields);
+        }
+    }
+
+    tooling
 }

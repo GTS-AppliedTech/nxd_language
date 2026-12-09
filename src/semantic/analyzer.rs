@@ -17,6 +17,12 @@ use crate::semantic::{
 };
 use std::collections::{HashMap, HashSet};
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AnalysisMode {
+    Strict,
+    Tooling,
+}
+
 pub struct Analyzer {
     pub symbols: SymbolTable,
     pub traits: TraitRegistry,
@@ -25,6 +31,7 @@ pub struct Analyzer {
     pub next_scope_id: usize,
     pub active_scope_ids: Vec<usize>,
     pub scope_parents: HashMap<usize, usize>,
+    pub mode: AnalysisMode,
 }
 
 impl Analyzer {
@@ -50,6 +57,7 @@ impl Analyzer {
             next_scope_id: 1,
             active_scope_ids: vec![0],
             scope_parents: HashMap::new(),
+            mode: AnalysisMode::Strict,
         }
     }
     fn enter_tracked_scope(&mut self) {
@@ -77,6 +85,14 @@ impl Analyzer {
         self.analyze_types(&ir.types)?;
         self.analyze_functions(&ir.functions)?;
         Ok(())
+    }
+
+    pub fn analyze_for_tooling(&mut self, ir: &IRRoot) {
+        self.mode = AnalysisMode::Tooling;
+
+        let _ = self.analyze_module(&ir.module);
+        let _ = self.analyze_types(&ir.types);
+        let _ = self.analyze_functions(&ir.functions);
     }
 
     fn analyze_module(&mut self, module: &IRModule) -> Result<(), SemanticError> {
@@ -218,7 +234,16 @@ impl Analyzer {
 
             let resolved_return_type = match &f.return_type {
                 Some(return_type) => return_type.clone(),
-                None => self.infer_function_return_type(f)?,
+                None => match self.infer_function_return_type(f) {
+                    Ok(ty) => ty,
+                    Err(error) => {
+                        if self.mode == AnalysisMode::Strict {
+                            return Err(error);
+                        }
+
+                        String::new()
+                    }
+                },
             };
 
             if let Some(function_tooling) = self.tooling.functions.get_mut(&f.name) {
@@ -272,7 +297,11 @@ impl Analyzer {
             }
 
             for stmt in &f.body {
-                self.analyze_statement(stmt, f.is_async, &f.name)?;
+                let result = self.analyze_statement(stmt, f.is_async, &f.name);
+
+                if self.mode == AnalysisMode::Strict {
+                    result?;
+                }
             }
 
             self.exit_tracked_scope();
