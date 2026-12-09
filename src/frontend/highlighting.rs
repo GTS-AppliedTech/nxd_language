@@ -1,6 +1,7 @@
 use crate::diagnostics::parser::parse_with_diagnostics;
 use crate::diagnostics::span::SourceSpan;
 use crate::diagnostics::validation::build_ir;
+use crate::frontend::ast::nodes::AstStatement;
 use crate::frontend::completion::resolve_tooling_symbol_at_position;
 use crate::frontend::lexer::scanner::lex;
 use crate::frontend::lexer::token_kind::TokenKind;
@@ -61,6 +62,31 @@ pub fn collect_semantic_tokens(source: &str) -> Vec<SemanticToken> {
             tooling_analysis_partial_from_ir(&ir_root)
         });
 
+    let declarations = parse_with_diagnostics(source)
+        .ok()
+        .map(|(_, _, functions, _)| {
+            functions
+                .iter()
+                .flat_map(|function| function.body.iter())
+                .filter_map(|statement| match statement {
+                    AstStatement::Let(stmt) => Some((
+                        stmt.name.clone(),
+                        stmt.line,
+                        stmt.column,
+                        SemanticTokenKind::Variable,
+                    )),
+                    AstStatement::Const(stmt) => Some((
+                        stmt.name.clone(),
+                        stmt.line,
+                        stmt.column,
+                        SemanticTokenKind::Constant,
+                    )),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+
     tokens
         .iter()
         .filter_map(|token| {
@@ -84,6 +110,17 @@ pub fn collect_semantic_tokens(source: &str) -> Vec<SemanticToken> {
                     }) {
                         return Some(SemanticToken {
                             kind: SemanticTokenKind::Parameter,
+                            span: token.span(),
+                        });
+                    }
+
+                    if let Some((_, _, _, kind)) =
+                        declarations.iter().find(|(name, line, column, _)| {
+                            name == &token.lexeme && *line == token.line && *column == token.column
+                        })
+                    {
+                        return Some(SemanticToken {
+                            kind: *kind,
                             span: token.span(),
                         });
                     }
