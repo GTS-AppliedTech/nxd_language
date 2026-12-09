@@ -1,3 +1,9 @@
+MODULE TEST
+FUNC CALCULATE(X: float, Y: float):
+    LET TOTAL SET 100
+    CONST TAX SET 9.75
+    RETURN X ADD Y
+
 FUNC SUM(X: int, Y: int)
     RETURN X ADD Y
 
