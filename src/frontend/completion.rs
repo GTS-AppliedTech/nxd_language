@@ -286,13 +286,45 @@ pub struct ScopeCompletion {
     pub kind: ScopeCompletionKind,
 }
 
-fn active_tooling_scope(tooling: &ToolingAnalysis, line: u32) -> Option<usize> {
+pub(crate) fn active_tooling_scope(tooling: &ToolingAnalysis, line: u32) -> Option<usize> {
     tooling
         .scopes
         .iter()
         .filter(|scope| line >= scope.start_line && line <= scope.end_line)
         .min_by_key(|scope| scope.end_line.saturating_sub(scope.start_line))
         .map(|scope| scope.id)
+}
+
+pub(crate) fn resolve_tooling_symbol_at_position(
+    tooling: &ToolingAnalysis,
+    name: &str,
+    line: u32,
+) -> Option<(String, bool)> {
+    let active_scope = active_tooling_scope(tooling, line)?;
+
+    let mut scope_id = Some(active_scope);
+
+    while let Some(current_id) = scope_id {
+        for function in tooling.functions.values() {
+            for symbol in &function.scoped_variables {
+                if symbol.scope_id == current_id && symbol.name == name && symbol.span.line <= line
+                {
+                    return Some((symbol.ty.clone(), false));
+                }
+            }
+
+            for symbol in &function.scoped_constants {
+                if symbol.scope_id == current_id && symbol.name == name && symbol.span.line <= line
+                {
+                    return Some((symbol.ty.clone(), true));
+                }
+            }
+        }
+
+        scope_id = tooling.scope_parents.get(&current_id).copied();
+    }
+
+    None
 }
 
 pub fn scope_completion_words(

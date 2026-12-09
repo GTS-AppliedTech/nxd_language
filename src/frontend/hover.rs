@@ -1,5 +1,6 @@
 use crate::diagnostics::parser::parse_with_diagnostics;
 use crate::diagnostics::validation::build_ir;
+use crate::frontend::completion::resolve_tooling_symbol_at_position;
 use crate::frontend::lexer::token_kind::{TOKEN_SPEC, TokenKind};
 use crate::orchestrator::tooling_analysis_from_ir;
 
@@ -107,17 +108,14 @@ pub fn hover_at(source: &str, line: u32, column: u32) -> Option<HoverInfo> {
                         });
                     }
                 }
-                if let Some(variable) = function.variables.get(&word) {
-                    return Some(HoverInfo {
-                        label: word.to_string(),
-                        detail: format!("NXD variable\n\n{}: {}", word, variable.ty,),
-                    });
-                }
+                if let Some((ty, is_constant)) =
+                    resolve_tooling_symbol_at_position(tooling, &word, line)
+                {
+                    let kind = if is_constant { "constant" } else { "variable" };
 
-                if let Some(constant) = function.constants.get(&word) {
                     return Some(HoverInfo {
                         label: word.to_string(),
-                        detail: format!("NXD constant\n\n{}: {}", word, constant.ty,),
+                        detail: format!("NXD {}\n\n{}: {}", kind, word, ty),
                     });
                 }
             }
