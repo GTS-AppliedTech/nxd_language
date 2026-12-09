@@ -158,6 +158,8 @@ pub struct AstIf {
     pub else_branch: Vec<AstStatement>,
     pub line: u32,
     pub column: u32,
+    pub then_span: SourceSpan,
+    pub else_span: Option<SourceSpan>,
 }
 
 #[derive(Clone, Debug)]

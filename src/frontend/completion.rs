@@ -4,6 +4,7 @@ use crate::frontend::ast::nodes::{AstExpr, AstNode, AstStatement};
 use crate::frontend::lexer::scanner::lex;
 use crate::frontend::lexer::token_kind::{TOKEN_SPEC, TokenKind};
 use crate::orchestrator::tooling_analysis_from_ir;
+use crate::semantic::tooling::ToolingAnalysis;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FunctionCompletion {
@@ -285,6 +286,15 @@ pub struct ScopeCompletion {
     pub kind: ScopeCompletionKind,
 }
 
+fn active_tooling_scope(tooling: &ToolingAnalysis, line: u32) -> Option<usize> {
+    tooling
+        .scopes
+        .iter()
+        .filter(|scope| line >= scope.start_line && line <= scope.end_line)
+        .min_by_key(|scope| scope.end_line.saturating_sub(scope.start_line))
+        .map(|scope| scope.id)
+}
+
 pub fn scope_completion_words(
     source: &str,
     line: u32,
@@ -366,6 +376,20 @@ pub fn scope_completion_words(
         .iter()
         .find(|(_, function)| line >= function.span.line && line <= function.span.end_line)?;
 
+    let active_scope = active_tooling_scope(&tooling, line)?;
+
+    eprintln!("Active scope: {active_scope}");
+    eprintln!("Recorded scopes: {:?}", tooling.scopes);
+    eprintln!("Scoped constants: {:?}", function_tooling.scoped_constants);
+
+    let mut visible_scope_ids = Vec::new();
+    let mut current_scope = Some(active_scope);
+
+    while let Some(scope_id) = current_scope {
+        visible_scope_ids.push(scope_id);
+        current_scope = tooling.scope_parents.get(&scope_id).copied();
+    }
+
     let mut words = Vec::new();
 
     if let Some(function) = functions
@@ -379,32 +403,40 @@ pub fn scope_completion_words(
         }));
     }
 
-    words.extend(
-        function_tooling
-            .variables
-            .iter()
-            .filter(|(_, symbol)| symbol.span.line < line)
-            .map(|(name, symbol)| ScopeCompletion {
-                name: name.clone(),
+    for scope_id in &visible_scope_ids {
+        for symbol in &function_tooling.scoped_variables {
+            if symbol.scope_id != *scope_id || symbol.span.line >= line {
+                continue;
+            }
+
+            if words.iter().any(|item| item.name == symbol.name) {
+                continue;
+            }
+
+            words.push(ScopeCompletion {
+                name: symbol.name.clone(),
                 ty: symbol.ty.clone(),
                 kind: ScopeCompletionKind::Variable,
-            }),
-    );
+            });
+        }
+    }
+    for scope_id in &visible_scope_ids {
+        for symbol in &function_tooling.scoped_constants {
+            if symbol.scope_id != *scope_id || symbol.span.line >= line {
+                continue;
+            }
 
-    words.extend(
-        function_tooling
-            .constants
-            .iter()
-            .filter(|(_, symbol)| {
-                symbol.span.line < line || (symbol.span.line == line && symbol.span.column < column)
-            })
-            .map(|(name, symbol)| ScopeCompletion {
-                name: name.clone(),
+            if words.iter().any(|item| item.name == symbol.name) {
+                continue;
+            }
+
+            words.push(ScopeCompletion {
+                name: symbol.name.clone(),
                 ty: symbol.ty.clone(),
                 kind: ScopeCompletionKind::Constant,
-            }),
-    );
-
+            });
+        }
+    }
     words.sort_by(|left, right| left.name.cmp(&right.name));
 
     words.dedup_by(|left, right| left.name == right.name);

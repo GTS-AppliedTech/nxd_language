@@ -181,6 +181,10 @@ pub fn lower_statement(ast: &AstStatement) -> IRStatement {
             then_branch: stmt.then_branch.iter().map(lower_statement).collect(),
 
             else_branch: stmt.else_branch.iter().map(lower_statement).collect(),
+
+            then_span: stmt.then_span.clone(),
+
+            else_span: stmt.else_span.clone(),
         }),
 
         AstStatement::Try(stmt) => IRStatement::Try(IRTry {

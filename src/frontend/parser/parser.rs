@@ -699,6 +699,36 @@ impl Parser {
         Ok(statements)
     }
 
+    fn parse_block_with_span(
+        &mut self,
+        parent_column: u32,
+    ) -> Result<(Vec<AstStatement>, SourceSpan), ParserError> {
+        let start = self.current().cloned();
+
+        let statements = self.parse_block(parent_column)?;
+
+        let end = self.current().cloned();
+
+        let start_line = start.as_ref().map(|token| token.line).unwrap_or(1);
+        let start_column = start.as_ref().map(|token| token.column).unwrap_or(1);
+
+        let end_line = end
+            .as_ref()
+            .map(|token| token.line.saturating_sub(1))
+            .unwrap_or(start_line)
+            .max(start_line);
+
+        Ok((
+            statements,
+            SourceSpan {
+                line: start_line,
+                column: start_column,
+                end_line,
+                end_column: start_column,
+            },
+        ))
+    }
+
     pub fn parse_enum_type(&mut self, name: String) -> Result<AstNode, ParserError> {
         self.eat(Some(TokenKind::Colon), None)?;
 
@@ -1161,16 +1191,20 @@ impl Parser {
 
         self.expect_block_colon()?;
 
-        let then_branch = self.parse_block(if_token.column)?;
+        let (then_branch, then_span) = self.parse_block_with_span(if_token.column)?;
 
         let mut else_branch = Vec::new();
+        let mut else_span = None;
 
         if self.at(Some(TokenKind::Keyword), Some("ELSE")) {
             let else_token = self.eat(Some(TokenKind::Keyword), Some("ELSE"))?;
 
             self.expect_block_colon()?;
 
-            else_branch = self.parse_block(else_token.column)?;
+            let (statements, span) = self.parse_block_with_span(else_token.column)?;
+
+            else_branch = statements;
+            else_span = Some(span);
         }
 
         Ok(AstIf {
@@ -1179,6 +1213,8 @@ impl Parser {
             else_branch,
             line: if_token.line,
             column: if_token.column,
+            then_span,
+            else_span,
         })
     }
 

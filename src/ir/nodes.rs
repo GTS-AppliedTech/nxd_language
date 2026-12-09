@@ -169,6 +169,8 @@ pub struct IRIf {
     pub condition: IRExpr,
     pub then_branch: Vec<IRStatement>,
     pub else_branch: Vec<IRStatement>,
+    pub then_span: SourceSpan,
+    pub else_span: Option<SourceSpan>,
 }
 
 #[derive(Clone, Debug, Serialize)]

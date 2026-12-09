@@ -1,6 +1,8 @@
 use crate::diagnostics::errors::*;
 use crate::ir::nodes::*;
-use crate::semantic::tooling::{FunctionToolingInfo, ToolingAnalysis, ToolingSymbol};
+use crate::semantic::tooling::{
+    FunctionToolingInfo, ScopedToolingSymbol, ToolingAnalysis, ToolingScope, ToolingSymbol,
+};
 use crate::semantic::{
     casts::{check_as_cast, check_is},
     ownership::{OwnershipOp, check_ownership},
@@ -20,6 +22,9 @@ pub struct Analyzer {
     pub traits: TraitRegistry,
     pub moved_symbols: HashSet<String>,
     pub tooling: ToolingAnalysis,
+    pub next_scope_id: usize,
+    pub active_scope_ids: Vec<usize>,
+    pub scope_parents: HashMap<usize, usize>,
 }
 
 impl Analyzer {
@@ -42,7 +47,30 @@ impl Analyzer {
             traits,
             moved_symbols: HashSet::new(),
             tooling: ToolingAnalysis::default(),
+            next_scope_id: 1,
+            active_scope_ids: vec![0],
+            scope_parents: HashMap::new(),
         }
+    }
+    fn enter_tracked_scope(&mut self) {
+        let parent_id = self.current_scope_id();
+        let scope_id = self.next_scope_id;
+        self.next_scope_id += 1;
+
+        self.scope_parents.insert(scope_id, parent_id);
+
+        self.tooling.scope_parents.insert(scope_id, parent_id);
+
+        self.symbols.enter_scope();
+        self.active_scope_ids.push(scope_id);
+    }
+    fn exit_tracked_scope(&mut self) {
+        self.symbols.exit_scope();
+        self.active_scope_ids.pop();
+    }
+
+    fn current_scope_id(&self) -> usize {
+        *self.active_scope_ids.last().unwrap_or(&0)
     }
     pub fn analyze(&mut self, ir: &IRRoot) -> Result<(), SemanticError> {
         self.analyze_module(&ir.module)?;
@@ -170,11 +198,13 @@ impl Analyzer {
                     is_async: f.is_async,
                     variables: HashMap::new(),
                     constants: HashMap::new(),
+                    scoped_variables: Vec::new(),
+                    scoped_constants: Vec::new(),
                     members: Vec::new(),
                 },
             );
             // Parameters must be visible while inferring the return type.
-            self.symbols.enter_scope();
+            self.enter_tracked_scope();
 
             for p in &f.params {
                 self.symbols.define(
@@ -199,7 +229,7 @@ impl Analyzer {
                 };
             }
 
-            self.symbols.exit_scope();
+            self.exit_tracked_scope();
 
             // Function itself remains in the outer scope.
             self.symbols.define(
@@ -218,7 +248,18 @@ impl Analyzer {
             );
 
             // Normal function-body scope.
-            self.symbols.enter_scope();
+            self.enter_tracked_scope();
+
+            let scope_id = self.current_scope_id();
+
+            let parent_id = self.scope_parents[&scope_id];
+
+            self.tooling.scopes.push(ToolingScope {
+                id: scope_id,
+                parent_id,
+                start_line: f.span.line,
+                end_line: f.span.end_line,
+            });
 
             for p in &f.params {
                 self.symbols.define(
@@ -234,7 +275,7 @@ impl Analyzer {
                 self.analyze_statement(stmt, f.is_async, &f.name)?;
             }
 
-            self.symbols.exit_scope();
+            self.exit_tracked_scope();
         }
 
         Ok(())
@@ -257,14 +298,23 @@ impl Analyzer {
                     },
                 );
 
+                let scope_id = self.current_scope_id();
+
                 if let Some(function) = self.tooling.functions.get_mut(function_name) {
                     function.variables.insert(
                         name.clone(),
                         ToolingSymbol {
-                            ty,
+                            ty: ty.clone(),
                             span: span.clone(),
                         },
                     );
+
+                    function.scoped_variables.push(ScopedToolingSymbol {
+                        name: name.clone(),
+                        ty,
+                        span: span.clone(),
+                        scope_id,
+                    });
                 }
             }
             IRStatement::Const { name, value, span } => {
@@ -278,14 +328,23 @@ impl Analyzer {
                     },
                 );
 
+                let scope_id = self.current_scope_id();
+
                 if let Some(function) = self.tooling.functions.get_mut(function_name) {
                     function.constants.insert(
                         name.clone(),
                         ToolingSymbol {
-                            ty,
+                            ty: ty.clone(),
                             span: span.clone(),
                         },
                     );
+
+                    function.scoped_constants.push(ScopedToolingSymbol {
+                        name: name.clone(),
+                        ty,
+                        span: span.clone(),
+                        scope_id,
+                    });
                 }
             }
             IRStatement::Return(expr) => {
@@ -298,12 +357,53 @@ impl Analyzer {
             }
             IRStatement::If(if_node) => {
                 self.analyze_expr(&if_node.condition, is_async)?;
-                for s in &if_node.then_branch {
-                    self.analyze_statement(s, is_async, function_name)?;
+
+                self.enter_tracked_scope();
+
+                let scope_id = self.current_scope_id();
+
+                let parent_id = self.scope_parents[&scope_id];
+
+                self.tooling.scopes.push(ToolingScope {
+                    id: scope_id,
+                    parent_id,
+                    start_line: if_node.then_span.line,
+                    end_line: if_node.then_span.end_line,
+                });
+
+                let then_result = (|| -> Result<(), SemanticError> {
+                    for s in &if_node.then_branch {
+                        self.analyze_statement(s, is_async, function_name)?;
+                    }
+                    Ok(())
+                })();
+
+                self.exit_tracked_scope();
+                then_result?;
+
+                self.enter_tracked_scope();
+
+                if let Some(span) = &if_node.else_span {
+                    let scope_id = self.current_scope_id();
+                    let parent_id = self.scope_parents[&scope_id];
+
+                    self.tooling.scopes.push(ToolingScope {
+                        id: scope_id,
+                        parent_id,
+                        start_line: span.line,
+                        end_line: span.end_line,
+                    });
                 }
-                for s in &if_node.else_branch {
-                    self.analyze_statement(s, is_async, function_name)?;
-                }
+
+                let else_result = (|| -> Result<(), SemanticError> {
+                    for s in &if_node.else_branch {
+                        self.analyze_statement(s, is_async, function_name)?;
+                    }
+                    Ok(())
+                })();
+
+                self.exit_tracked_scope();
+                else_result?;
             }
             IRStatement::Match(m) => {
                 self.analyze_expr(&m.scrutinee, is_async)?;
