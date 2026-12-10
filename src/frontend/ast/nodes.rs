@@ -9,6 +9,7 @@ use crate::diagnostics::span::SourceSpan;
 #[derive(Clone, Debug)]
 pub struct AstModule {
     pub name: String,
+    pub name_span: SourceSpan,
     pub imports: Vec<AstImport>,
     pub body: Vec<AstNode>,
 }

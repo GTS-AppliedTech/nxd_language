@@ -5,6 +5,7 @@ use crate::ir::nodes::*;
 pub fn lower_module(ast: &AstModule) -> IRModule {
     IRModule {
         name: ast.name.clone(),
+        name_span: ast.name_span.clone(),
         imports: ast.imports.iter().map(lower_import).collect(),
     }
 }

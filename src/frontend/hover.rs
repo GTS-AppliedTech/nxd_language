@@ -82,6 +82,17 @@ pub fn hover_at(source: &str, line: u32, column: u32) -> Option<HoverInfo> {
     }
 
     if let Ok((module, ast_types, functions, _)) = parse_with_diagnostics(source) {
+        if module.name_span.line != 0
+            && line == module.name_span.line
+            && column >= module.name_span.column
+            && column < module.name_span.end_column
+        {
+            return Some(HoverInfo {
+                label: module.name.clone(),
+                detail: format!("NXD module\n\n{}", module.name),
+            });
+        }
+        
         let ir_root = build_ir(&module, &ast_types, &functions);
 
         let tooling = tooling_analysis_from_ir(&ir_root).ok();

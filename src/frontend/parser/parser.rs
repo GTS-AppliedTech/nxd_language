@@ -175,6 +175,12 @@ impl Parser {
 
         Ok(AstModule {
             name: "ANONYMOUS".to_string(),
+            name_span: SourceSpan {
+                line: 0,
+                column: 0,
+                end_line: 0,
+                end_column: 0,
+            },
             imports,
             body,
         })
@@ -186,6 +192,8 @@ impl Parser {
         self.eat(Some(TokenKind::Keyword), Some("MODULE"))?;
 
         let name_token = self.eat(Some(TokenKind::Ident), None)?;
+
+        let name_span = name_token.span();
 
         let name = name_token.lexeme;
 
@@ -246,6 +254,7 @@ impl Parser {
         }
         Ok(AstModule {
             name,
+            name_span,
             imports,
             body,
         })

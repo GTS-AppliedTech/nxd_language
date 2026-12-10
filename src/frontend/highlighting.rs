@@ -9,6 +9,7 @@ use crate::orchestrator::tooling_analysis_partial_from_ir;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SemanticTokenKind {
+    Module,
     Variable,
     Constant,
     Parameter,
@@ -95,6 +96,11 @@ pub fn collect_semantic_tokens(source: &str) -> Vec<SemanticToken> {
         }
     };
 
+    let module_info = parsed
+        .as_ref()
+        .ok()
+        .map(|(module, _, _, _)| (module.name.clone(), module.name_span.clone()));
+
     let parameters: Vec<(String, u32, u32)> = parsed
         .as_ref()
         .ok()
@@ -167,6 +173,19 @@ pub fn collect_semantic_tokens(source: &str) -> Vec<SemanticToken> {
 
                 TokenKind::Ident => {
                     let tooling = tooling.as_ref()?;
+
+                    if let Some((name, span)) = &module_info {
+                        if token.lexeme == *name
+                            && token.line == span.line
+                            && token.column == span.column
+                            && span.line != 0
+                        {
+                            return Some(SemanticToken {
+                                kind: SemanticTokenKind::Module,
+                                span: token.span(),
+                            });
+                        }
+                    }
 
                     if function_names.contains(&token.lexeme) {
                         return Some(SemanticToken {

@@ -25,6 +25,7 @@ pub struct IRRoot {
 #[derive(Clone, Debug, Serialize)]
 pub struct IRModule {
     pub name: String,
+    pub name_span: SourceSpan,
     pub imports: Vec<IRImport>,
 }
 
