@@ -92,7 +92,7 @@ pub fn hover_at(source: &str, line: u32, column: u32) -> Option<HoverInfo> {
                 detail: format!("NXD module\n\n{}", module.name),
             });
         }
-        
+
         let ir_root = build_ir(&module, &ast_types, &functions);
 
         let tooling = tooling_analysis_from_ir(&ir_root).ok();

@@ -1,13 +1,6 @@
-mod backend;
-mod diagnostics;
-mod frontend;
-mod ir;
-mod orchestrator;
-mod semantic;
-
-use crate::ir::compiler::compile_to_ir;
-use crate::ir::nodes::IRRoot;
-
+use nxd_language::ir::compiler::compile_to_ir;
+use nxd_language::ir::nodes::IRRoot;
+use nxd_language::orchestrator;
 use std::env;
 use std::fs;
 
