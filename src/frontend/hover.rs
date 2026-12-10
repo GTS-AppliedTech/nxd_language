@@ -1,6 +1,7 @@
 use crate::diagnostics::parser::parse_with_diagnostics;
 use crate::diagnostics::validation::build_ir;
 use crate::frontend::completion::resolve_tooling_symbol_at_position;
+use crate::frontend::lexer::scanner::lex;
 use crate::frontend::lexer::token_kind::{TOKEN_SPEC, TokenKind};
 use crate::orchestrator::tooling_analysis_from_ir;
 
@@ -63,6 +64,23 @@ pub fn hover_at(source: &str, line: u32, column: u32) -> Option<HoverInfo> {
             label: number,
             detail: "NXD integer literal\n\ntype: int".to_string(),
         });
+    }
+
+    if let Ok(tokens) = lex(source) {
+        for token in tokens {
+            if token.kind != TokenKind::String {
+                continue;
+            }
+
+            let span = token.span();
+
+            if line == span.line && column >= span.column && column < span.end_column {
+                return Some(HoverInfo {
+                    label: token.lexeme,
+                    detail: "NXD string literal\n\ntype: string".to_string(),
+                });
+            }
+        }
     }
 
     let word = word_at_position(source, line, column)?;
