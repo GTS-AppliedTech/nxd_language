@@ -22,12 +22,47 @@ pub struct SemanticToken {
     pub span: SourceSpan,
 }
 
+fn recover_trailing_decimal(source: &str) -> Option<String> {
+    let bytes = source.as_bytes();
+
+    for i in 1..bytes.len().saturating_sub(1) {
+        if bytes[i] == b'.' && bytes[i - 1].is_ascii_digit() && bytes[i + 1] == b')' {
+            let mut recovered = source.to_string();
+            recovered.insert(i + 1, '0');
+            return Some(recovered);
+        }
+    }
+
+    None
+}
+
 pub fn collect_semantic_tokens(source: &str) -> Vec<SemanticToken> {
     let Ok(tokens) = lex(source) else {
         return Vec::new();
     };
 
-    let parameters: Vec<(String, u32, u32)> = parse_with_diagnostics(source)
+    let parsed = match parse_with_diagnostics(source) {
+        Ok(result) if result.3.is_empty() => Ok(result),
+
+        Ok(result) => {
+            if let Some(recovered_source) = recover_trailing_decimal(source) {
+                parse_with_diagnostics(&recovered_source).or(Ok(result))
+            } else {
+                Ok(result)
+            }
+        }
+
+        Err(original_error) => {
+            if let Some(recovered_source) = recover_trailing_decimal(source) {
+                parse_with_diagnostics(&recovered_source).or(Err(original_error))
+            } else {
+                Err(original_error)
+            }
+        }
+    };
+
+    let parameters: Vec<(String, u32, u32)> = parsed
+        .as_ref()
         .ok()
         .map(|(_, _, functions, _)| {
             functions
@@ -45,7 +80,8 @@ pub fn collect_semantic_tokens(source: &str) -> Vec<SemanticToken> {
         })
         .unwrap_or_default();
 
-    let function_names: Vec<String> = parse_with_diagnostics(source)
+    let function_names: Vec<String> = parsed
+        .as_ref()
         .ok()
         .map(|(_, _, functions, _)| {
             functions
@@ -55,14 +91,16 @@ pub fn collect_semantic_tokens(source: &str) -> Vec<SemanticToken> {
         })
         .unwrap_or_default();
 
-    let tooling = parse_with_diagnostics(source)
+    let tooling = parsed
+        .as_ref()
         .ok()
         .map(|(module, ast_types, functions, _)| {
-            let ir_root = build_ir(&module, &ast_types, &functions);
+            let ir_root = build_ir(module, ast_types, functions);
             tooling_analysis_partial_from_ir(&ir_root)
         });
 
-    let declarations = parse_with_diagnostics(source)
+    let declarations = parsed
+        .as_ref()
         .ok()
         .map(|(_, _, functions, _)| {
             functions
