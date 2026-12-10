@@ -23,14 +23,48 @@ pub struct SemanticToken {
 }
 
 fn recover_trailing_decimal(source: &str) -> Option<String> {
-    let bytes = source.as_bytes();
+    let tokens = lex(source).ok()?;
 
-    for i in 1..bytes.len().saturating_sub(1) {
-        if bytes[i] == b'.' && bytes[i - 1].is_ascii_digit() && bytes[i + 1] == b')' {
-            let mut recovered = source.to_string();
-            recovered.insert(i + 1, '0');
-            return Some(recovered);
+    for window in tokens.windows(3) {
+        let [number, dot, closing] = window else {
+            continue;
+        };
+
+        if number.kind != TokenKind::Number
+            || dot.kind != TokenKind::Dot
+            || closing.kind != TokenKind::RParen
+        {
+            continue;
         }
+
+        if number.line != dot.line || dot.line != closing.line {
+            continue;
+        }
+
+        if number.span().end_column != dot.column || dot.span().end_column != closing.column {
+            continue;
+        }
+
+        let mut recovered = source.to_string();
+
+        let line_start = source
+            .split_inclusive('\n')
+            .take((dot.line - 1) as usize)
+            .map(str::len)
+            .sum::<usize>();
+
+        let line_text = source[line_start..].split('\n').next()?;
+
+        let column_offset = line_text
+            .char_indices()
+            .nth((dot.column - 1) as usize)
+            .map(|(offset, _)| offset)?;
+
+        let offset = line_start + column_offset;
+
+        recovered.insert(offset + 1, '0');
+
+        return Some(recovered);
     }
 
     None
