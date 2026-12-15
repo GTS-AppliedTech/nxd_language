@@ -1065,4 +1065,43 @@ FUNC MAIN():
             "RESULT must not be suggested inside its own initializer"
         );
     }
+
+    #[test]
+    fn completes_scope_inside_return_expression() {
+        let source = r#"
+    MODULE TEST
+
+    FUNC CALCULATE(X: float, Y: float):
+        LET TOTAL SET 100
+        CONST TAX SET 9.75
+        RETURN TOT
+    "#;
+
+        let line = source
+            .lines()
+            .position(|line| line.trim() == "RETURN TOT")
+            .expect("RETURN line should exist") as u32
+            + 1;
+
+        let column = source
+            .lines()
+            .nth((line - 1) as usize)
+            .unwrap()
+            .chars()
+            .count() as u32
+            + 1;
+
+        let completions = scope_completion_words(source, line, column)
+            .expect("Scope completion should recover inside RETURN");
+
+        let names: Vec<_> = completions
+            .iter()
+            .map(|item| item.name.as_str())
+            .collect();
+
+        assert!(names.contains(&"TOTAL"), "Missing TOTAL");
+        assert!(names.contains(&"TAX"), "Missing TAX");
+        assert!(names.contains(&"X"), "Missing parameter X");
+        assert!(names.contains(&"Y"), "Missing parameter Y");
+    }
 }
