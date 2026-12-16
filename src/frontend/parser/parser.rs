@@ -1751,6 +1751,13 @@ impl Parser {
     pub fn parse_primary(&mut self) -> Result<AstExpr, ParserError> {
         let token = self.current().cloned().unwrap();
 
+        if token.kind == TokenKind::LParen {
+            self.eat(Some(TokenKind::LParen), None)?;
+            let expr = self.parse_expr()?;
+            self.eat(Some(TokenKind::RParen), None)?;
+            return Ok(expr);
+        }
+
         if matches!(token.kind, TokenKind::Number | TokenKind::String) {
             return Ok(AstExpr::Literal(self.parse_literal()?));
         }
@@ -2170,5 +2177,55 @@ mod tests {
         let result = Parser::new("LET VALUE @", false);
 
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn parses_parenthesized_arithmetic_precedence() {
+        let source = "(10 ADD 5) MUL 2";
+
+        let mut parser = Parser::new(source, false)
+            .expect("Lexer should accept grouped arithmetic");
+
+        let expr = parser.parse_expr()
+            .expect("Parser should accept grouped arithmetic");
+
+        match expr {
+            AstExpr::Binary(mul) => {
+                assert_eq!(mul.kind, "MUL");
+
+                match *mul.left {
+                    AstExpr::Binary(add) => {
+                        assert_eq!(add.kind, "ADD");
+                    }
+                    _ => panic!("Expected ADD as left operand of MUL"),
+                }
+            }
+            _ => panic!("Expected MUL as root expression"),
+        }
+    }
+
+    #[test]
+    fn parses_parenthesized_logical_precedence() {
+        let source = "(true OR false) AND true";
+
+        let mut parser = Parser::new(source, false)
+            .expect("Lexer should accept grouped logic");
+
+        let expr = parser.parse_expr()
+            .expect("Parser should accept grouped logic");
+
+        match expr {
+            AstExpr::Binary(and) => {
+                assert_eq!(and.kind, "AND");
+
+                match *and.left {
+                    AstExpr::Binary(or) => {
+                        assert_eq!(or.kind, "OR");
+                    }
+                    _ => panic!("Expected OR as left operand of AND"),
+                }
+            }
+            _ => panic!("Expected AND as root expression"),
+        }
     }
 }
