@@ -184,6 +184,7 @@ pub struct IRMatch {
 #[derive(Clone, Debug, Serialize)]
 pub struct IRMatchArm {
     pub pattern: String,
+    pub pattern_span: SourceSpan,
     pub body: Vec<IRStatement>,
 }
 

@@ -216,7 +216,7 @@ pub fn lower_statement(ast: &AstStatement) -> IRStatement {
                 .iter()
                 .map(|arm| IRMatchArm {
                     pattern: arm.pattern.clone(),
-
+                    pattern_span: arm.pattern_span.clone(),
                     body: arm.body.iter().map(lower_statement).collect(),
                 })
                 .collect(),
@@ -454,5 +454,50 @@ mod tests {
         assert_eq!(ir.params.len(), 1);
 
         assert_eq!(ir.params[0].name, "x");
+    }
+
+    #[test]
+    fn lowers_match_preserves_pattern_span() {
+        let pattern_span = SourceSpan {
+            line: 10,
+            column: 9,
+            end_line: 10,
+            end_column: 16,
+        };
+
+        let ast = AstStatement::Match(AstMatch {
+            scrutinee: AstExpr::Var(AstVar {
+                name: "VALUE".to_string(),
+                line: 9,
+                column: 7,
+            }),
+            arms: vec![AstMatchArm {
+                pattern: "SUCCESS".to_string(),
+                pattern_span: pattern_span.clone(),
+                body: vec![],
+            }],
+            otherwise: None,
+            span: SourceSpan {
+                line: 9,
+                column: 1,
+                end_line: 9,
+                end_column: 6,
+            },
+        });
+
+        let ir = lower_statement(&ast);
+
+        match ir {
+            IRStatement::Match(m) => {
+                assert_eq!(m.arms.len(), 1);
+                assert_eq!(m.arms[0].pattern, "SUCCESS");
+                assert_eq!(m.arms[0].pattern_span.line, 10);
+                assert_eq!(m.arms[0].pattern_span.column, 9);
+                assert_eq!(m.arms[0].pattern_span.end_line, 10);
+                assert_eq!(m.arms[0].pattern_span.end_column, 16);
+            }
+
+            _ => panic!("Expected IRStatement::Match"),
+        }
     }
 }

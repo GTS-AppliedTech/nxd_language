@@ -1094,10 +1094,7 @@ FUNC MAIN():
         let completions = scope_completion_words(source, line, column)
             .expect("Scope completion should recover inside RETURN");
 
-        let names: Vec<_> = completions
-            .iter()
-            .map(|item| item.name.as_str())
-            .collect();
+        let names: Vec<_> = completions.iter().map(|item| item.name.as_str()).collect();
 
         assert!(names.contains(&"TOTAL"), "Missing TOTAL");
         assert!(names.contains(&"TAX"), "Missing TAX");

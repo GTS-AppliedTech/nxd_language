@@ -2183,10 +2183,11 @@ mod tests {
     fn parses_parenthesized_arithmetic_precedence() {
         let source = "(10 ADD 5) MUL 2";
 
-        let mut parser = Parser::new(source, false)
-            .expect("Lexer should accept grouped arithmetic");
+        let mut parser =
+            Parser::new(source, false).expect("Lexer should accept grouped arithmetic");
 
-        let expr = parser.parse_expr()
+        let expr = parser
+            .parse_expr()
             .expect("Parser should accept grouped arithmetic");
 
         match expr {
@@ -2208,10 +2209,10 @@ mod tests {
     fn parses_parenthesized_logical_precedence() {
         let source = "(true OR false) AND true";
 
-        let mut parser = Parser::new(source, false)
-            .expect("Lexer should accept grouped logic");
+        let mut parser = Parser::new(source, false).expect("Lexer should accept grouped logic");
 
-        let expr = parser.parse_expr()
+        let expr = parser
+            .parse_expr()
             .expect("Parser should accept grouped logic");
 
         match expr {
