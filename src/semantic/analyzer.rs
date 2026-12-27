@@ -10,9 +10,9 @@ use crate::semantic::{
     symbols::{Symbol, SymbolTable},
     traits::TraitRegistry,
     types::{
-        channel_type, check_type, process_handle_type, receive_operation_type, task_type,
-        unwrap_awaitable_type, unwrap_process_handle_type, unwrap_receive_operation_type,
-        unwrap_task_type,
+        arithmetic_result_type, channel_type, check_type, process_handle_type,
+        receive_operation_type, task_type, unwrap_awaitable_type, unwrap_process_handle_type,
+        unwrap_receive_operation_type, unwrap_task_type,
     },
 };
 use std::collections::{HashMap, HashSet};
@@ -713,6 +713,23 @@ impl Analyzer {
                         }
 
                         Ok("bool".to_string())
+                    }
+
+                    "ADD" | "SUB" | "MUL" | "DIV" | "MOD" => {
+                        let right = self.analyze_expr(&binary.right, is_async)?;
+
+                        arithmetic_result_type(binary.kind.as_str(), &left, &right).map_err(
+                            |error| match error {
+                                SemanticError::TypeMismatch {
+                                    expected, actual, ..
+                                } => SemanticError::TypeMismatch {
+                                    expected,
+                                    actual,
+                                    span: Some(binary.span.clone()),
+                                },
+                                other => other,
+                            },
+                        )
                     }
 
                     _ => {

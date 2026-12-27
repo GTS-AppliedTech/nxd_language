@@ -75,3 +75,77 @@ pub fn unwrap_channel_type(ty: &str) -> Option<String> {
         .and_then(|value| value.strip_suffix('>'))
         .map(|value| value.to_string())
 }
+
+pub fn arithmetic_result_type(
+    operator: &str,
+    left: &str,
+    right: &str,
+) -> Result<String, SemanticError> {
+    let left_numeric = matches!(left, "int" | "float");
+    let right_numeric = matches!(right, "int" | "float");
+
+    if !left_numeric || !right_numeric {
+        return Err(SemanticError::TypeMismatch {
+            expected: left.to_string(),
+            actual: right.to_string(),
+            span: None,
+        });
+    }
+
+    let result_type = match operator {
+        "ADD" | "SUB" | "MUL" => {
+            if left == "int" && right == "int" {
+                "int"
+            } else {
+                "float"
+            }
+        }
+
+        "DIV" | "MOD" => "float",
+
+        _ => {
+            return Err(SemanticError::UnsupportedBinaryOperator {
+                operator: operator.to_string(),
+                operand_type: left.to_string(),
+                line: 1,
+                column: 1,
+                end_line: 1,
+                end_column: 2,
+            });
+        }
+    };
+
+    Ok(result_type.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn arithmetic_result_types_follow_nxd_rules() {
+        for op in ["ADD", "SUB", "MUL"] {
+            assert_eq!(arithmetic_result_type(op, "int", "int").unwrap(), "int");
+            assert_eq!(arithmetic_result_type(op, "int", "float").unwrap(), "float");
+            assert_eq!(arithmetic_result_type(op, "float", "int").unwrap(), "float");
+            assert_eq!(
+                arithmetic_result_type(op, "float", "float").unwrap(),
+                "float"
+            );
+        }
+
+        for op in ["DIV", "MOD"] {
+            for left in ["int", "float"] {
+                for right in ["int", "float"] {
+                    assert_eq!(arithmetic_result_type(op, left, right).unwrap(), "float");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn arithmetic_rejects_non_numeric_operands() {
+        assert!(arithmetic_result_type("ADD", "int", "string").is_err());
+        assert!(arithmetic_result_type("MUL", "bool", "float").is_err());
+    }
+}
