@@ -368,7 +368,20 @@ impl Parser {
             return self.parse_struct_type(name);
         }
 
-        todo!("NXD-P1003");
+        let token = self.current().cloned().unwrap();
+
+        Err(ParserError::new(
+            "NXD-P1003",
+            format!(
+                "NXD-P1003: Expected STRUCT, ENUM, UNION, or TRAIT, got \"{}\"",
+                if token.kind == TokenKind::Eof {
+                    "EOF"
+                } else {
+                    token.lexeme.as_str()
+                }
+            ),
+            token.span(),
+        ))
     }
 
     pub fn parse_trait_decl(&mut self) -> Result<AstNode, ParserError> {
@@ -2228,5 +2241,37 @@ mod tests {
             }
             _ => panic!("Expected AND as root expression"),
         }
+    }
+
+    #[test]
+    fn rejects_invalid_type_declaration_kind() {
+        let mut parser = Parser::new(
+            "TYPE EXAMPLE INVALID",
+            false,
+        )
+        .expect("Lexer should accept the source");
+
+        let error = parser
+            .parse_type_decl()
+            .expect_err("Invalid type declaration must fail");
+
+        assert_eq!(error.code, "NXD-P1003");
+        assert!(error.message.contains("INVALID"));
+    }
+
+    #[test]
+    fn rejects_incomplete_type_declaration() {
+        let mut parser = Parser::new(
+            "TYPE EXAMPLE",
+            false,
+        )
+        .expect("Lexer should accept the source");
+
+        let error = parser
+            .parse_type_decl()
+            .expect_err("Incomplete type declaration must fail");
+
+        assert_eq!(error.code, "NXD-P1003");
+        assert!(error.message.contains("EOF"));
     }
 }
