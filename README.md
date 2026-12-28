@@ -295,7 +295,7 @@ NXD-P1009-08
 Invalid boolean literal: {} **(Reserved)**
 
 NXD-P1009-09  
-Invalid none literal: {} **(Reserved)**
+Invalid none literal: {}. Use 'none' instead. 
 
 
 

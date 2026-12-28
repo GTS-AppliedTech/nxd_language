@@ -1847,6 +1847,14 @@ impl Parser {
             }));
         }
 
+        if matches!(token.lexeme.as_str(), "nil" | "null") {
+            return Err(ParserError::new(
+                "NXD-P1009-09",
+                format!("NXD-P1009-09: Invalid none literal: {}. Use 'none' instead", token.lexeme),
+                token.span(),
+            ));
+        }       
+
         Err(ParserError::new(
             "NXD-P1008",
             format!("NXD-P1008: Unexpected token in primary: {}", token.lexeme),
@@ -2273,5 +2281,25 @@ mod tests {
 
         assert_eq!(error.code, "NXD-P1003");
         assert!(error.message.contains("EOF"));
+    }
+
+    #[test]
+    fn rejects_invalid_none_literal_spellings() {
+        for invalid in ["nil", "null"] {
+            let source = format!("LET VALUE SET {}", invalid);
+
+            let error = parse(&source)
+                .expect_err("Invalid none literal must be rejected");
+
+            assert_eq!(error.code, "NXD-P1009-09");
+            assert!(error.message.contains(invalid));
+        }
+    }
+
+    #[test]
+    fn accepts_valid_none_literal() {
+        let source = "LET VALUE SET none";
+
+        parse(source).expect("Lowercase none must be accepted");
     }
 }

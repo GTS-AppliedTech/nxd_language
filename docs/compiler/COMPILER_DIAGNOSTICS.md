@@ -39,7 +39,7 @@
 - NXD-P1009-06  Invalid lambda literal, expected ',' or `')'`, got {} 
 - NXD-P1009-07  Invalid string literal: {} **(Reserved)**
 - NXD-P1009-08  Invalid boolean literal: {} **(Reserved)**
-- NXD-P1009-09  Invalid none literal: {} **(Reserved)**
+- NXD-P1009-09  Invalid none literal: {}. Use 'none' instead.
 - NXD-P1010 Expected map key, got {}
 - NXD-P1011 Expected 'TO' after 'MOVE' source, got {}
 - NXD-P1012 Expected type after 'AS/IS', got {}
