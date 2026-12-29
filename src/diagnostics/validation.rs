@@ -4,8 +4,8 @@ use crate::diagnostics::span::SourceSpan;
 use crate::diagnostics::types::{ParserError, WarningDiagnostic};
 use crate::diagnostics::warnings::{
     find_constant_conditions, find_non_exhaustive_matches, find_redundant_match_arms,
-    find_shadowed_bindings, find_unreachable_code, find_unused_functions, find_unused_parameters,
-    find_unused_variables,
+    find_shadowed_bindings, find_unreachable_code, find_unused_functions, find_unused_imports,
+    find_unused_parameters, find_unused_variables,
 };
 use crate::frontend::ast::nodes::{AstFunction, AstModule, AstNode};
 use crate::ir::lowering::{lower_function, lower_module, lower_types};
@@ -90,6 +90,12 @@ pub fn validate_source(source: &str) -> ValidationResult {
 
     diagnostics.extend(
         find_shadowed_bindings(&module)
+            .iter()
+            .map(warning_to_diagnostic),
+    );
+
+    diagnostics.extend(
+        find_unused_imports(&module)
             .iter()
             .map(warning_to_diagnostic),
     );

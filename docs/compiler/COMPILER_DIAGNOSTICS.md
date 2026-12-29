@@ -52,7 +52,10 @@
 - NXD-W2001 Variable '<name>' declared but never used 
 - NXD-W2002 Unreachable code
 - NXD-W2003 Variable shadows existing binding
-- NXD-W2004 *(RESERVED UNUSED 'IMPORT')*
+- NXD-W2004 `IMPORT '<name>' declared but never used.`
+  - For `IMPORT STD.IO`, either `IO` or `STD.IO` counts as a use.
+  - For `IMPORT STD.IO AS OUT`, reference the alias, for example `OUT.VALUE`.
+  - The warning highlights the full declaration and leaves the import in the generated code.
 - NXD-W2005 Parameter '{}' declared but never used
 - NXD-W2006 FUNC '{}' declared but never used.
 - NXD-W2007 Condition is always '{}'.

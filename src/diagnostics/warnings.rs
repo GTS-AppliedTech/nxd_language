@@ -5,6 +5,9 @@ use crate::frontend::ast::nodes::*;
 
 use std::collections::{HashMap, HashSet};
 
+mod imports;
+pub use imports::find_unused_imports;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum DeclarationKind {
     Variable,
@@ -595,12 +598,6 @@ fn combined_names(
     current_names: &HashSet<String>,
 ) -> HashSet<String> {
     outer_names.union(current_names).cloned().collect()
-}
-
-pub fn find_unused_imports(_module: &AstModule) -> Vec<WarningDiagnostic> {
-    let warnings = Vec::new();
-
-    warnings
 }
 
 impl WarningDiagnostic {

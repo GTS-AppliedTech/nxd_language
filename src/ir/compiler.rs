@@ -1,7 +1,7 @@
 use crate::diagnostics::warnings::{
     find_constant_conditions, find_non_exhaustive_matches, find_redundant_match_arms,
-    find_shadowed_bindings, find_unreachable_code, find_unused_functions, find_unused_parameters,
-    find_unused_variables,
+    find_shadowed_bindings, find_unreachable_code, find_unused_functions, find_unused_imports,
+    find_unused_parameters, find_unused_variables,
 };
 use crate::frontend::ast::nodes::AstNode;
 use crate::frontend::parser::parser::parse;
@@ -15,6 +15,7 @@ pub fn compile_to_ir(src: &str) -> Result<IRRoot, Box<dyn std::error::Error>> {
     let mut warnings = find_unused_variables(&ast_module);
     warnings.extend(find_unreachable_code(&ast_module));
     warnings.extend(find_shadowed_bindings(&ast_module));
+    warnings.extend(find_unused_imports(&ast_module));
     warnings.extend(find_unused_parameters(&ast_module));
     warnings.extend(find_unused_functions(&ast_module));
     warnings.extend(find_constant_conditions(&ast_module));
