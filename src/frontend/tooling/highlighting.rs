@@ -2,9 +2,9 @@ use crate::diagnostics::parser::parse_with_diagnostics;
 use crate::diagnostics::span::SourceSpan;
 use crate::diagnostics::validation::build_ir;
 use crate::frontend::ast::nodes::AstStatement;
-use crate::frontend::completion::resolve_tooling_symbol_at_position;
 use crate::frontend::lexer::scanner::lex;
 use crate::frontend::lexer::token_kind::TokenKind;
+use crate::frontend::tooling::completion::resolve_tooling_symbol_at_position;
 use crate::orchestrator::tooling_analysis_partial_from_ir;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -1,8 +1,8 @@
 use crate::diagnostics::parser::parse_with_diagnostics;
 use crate::diagnostics::validation::build_ir;
-use crate::frontend::completion::resolve_tooling_symbol_at_position;
 use crate::frontend::lexer::scanner::lex;
 use crate::frontend::lexer::token_kind::{TOKEN_SPEC, TokenKind};
+use crate::frontend::tooling::completion::resolve_tooling_symbol_at_position;
 use crate::orchestrator::tooling_analysis_from_ir;
 
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -1847,13 +1847,33 @@ impl Parser {
             }));
         }
 
+        if matches!(token.lexeme.as_str(), "yes" | "no") {
+            let expected = if token.lexeme == "yes" {
+                "true"
+            } else {
+                "false"
+            };
+
+            return Err(ParserError::new(
+                "NXD-P1009-08",
+                format!(
+                    "NXD-P1009-08: Invalid boolean literal: {}. Use '{}' instead.",
+                    token.lexeme, expected
+                ),
+                token.span(),
+            ));
+        }
+
         if matches!(token.lexeme.as_str(), "nil" | "null") {
             return Err(ParserError::new(
                 "NXD-P1009-09",
-                format!("NXD-P1009-09: Invalid none literal: {}. Use 'none' instead", token.lexeme),
+                format!(
+                    "NXD-P1009-09: Invalid none literal: {}. Use 'none' instead",
+                    token.lexeme
+                ),
                 token.span(),
             ));
-        }       
+        }
 
         Err(ParserError::new(
             "NXD-P1008",
@@ -2178,128 +2198,5 @@ pub fn parse(src: &str) -> Result<(AstModule, Vec<AstNode>, Vec<AstFunction>), P
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn creates_parser_from_valid_source() {
-        let parser = Parser::new("LET VALUE 42\nRETURN VALUE", false)
-            .expect("Parser should accept valid lexer input");
-
-        assert_eq!(parser.pos, 0);
-        assert_eq!(parser.indent_stack, vec![0]);
-        assert!(parser.errors.is_empty());
-        assert!(!parser.recover_errors);
-        assert!(!parser.tokens.is_empty());
-    }
-
-    #[test]
-    fn propagates_lexer_errors() {
-        let result = Parser::new("LET VALUE @", false);
-
-        assert!(result.is_err());
-    }
-
-    #[test]
-    fn parses_parenthesized_arithmetic_precedence() {
-        let source = "(10 ADD 5) MUL 2";
-
-        let mut parser =
-            Parser::new(source, false).expect("Lexer should accept grouped arithmetic");
-
-        let expr = parser
-            .parse_expr()
-            .expect("Parser should accept grouped arithmetic");
-
-        match expr {
-            AstExpr::Binary(mul) => {
-                assert_eq!(mul.kind, "MUL");
-
-                match *mul.left {
-                    AstExpr::Binary(add) => {
-                        assert_eq!(add.kind, "ADD");
-                    }
-                    _ => panic!("Expected ADD as left operand of MUL"),
-                }
-            }
-            _ => panic!("Expected MUL as root expression"),
-        }
-    }
-
-    #[test]
-    fn parses_parenthesized_logical_precedence() {
-        let source = "(true OR false) AND true";
-
-        let mut parser = Parser::new(source, false).expect("Lexer should accept grouped logic");
-
-        let expr = parser
-            .parse_expr()
-            .expect("Parser should accept grouped logic");
-
-        match expr {
-            AstExpr::Binary(and) => {
-                assert_eq!(and.kind, "AND");
-
-                match *and.left {
-                    AstExpr::Binary(or) => {
-                        assert_eq!(or.kind, "OR");
-                    }
-                    _ => panic!("Expected OR as left operand of AND"),
-                }
-            }
-            _ => panic!("Expected AND as root expression"),
-        }
-    }
-
-    #[test]
-    fn rejects_invalid_type_declaration_kind() {
-        let mut parser = Parser::new(
-            "TYPE EXAMPLE INVALID",
-            false,
-        )
-        .expect("Lexer should accept the source");
-
-        let error = parser
-            .parse_type_decl()
-            .expect_err("Invalid type declaration must fail");
-
-        assert_eq!(error.code, "NXD-P1003");
-        assert!(error.message.contains("INVALID"));
-    }
-
-    #[test]
-    fn rejects_incomplete_type_declaration() {
-        let mut parser = Parser::new(
-            "TYPE EXAMPLE",
-            false,
-        )
-        .expect("Lexer should accept the source");
-
-        let error = parser
-            .parse_type_decl()
-            .expect_err("Incomplete type declaration must fail");
-
-        assert_eq!(error.code, "NXD-P1003");
-        assert!(error.message.contains("EOF"));
-    }
-
-    #[test]
-    fn rejects_invalid_none_literal_spellings() {
-        for invalid in ["nil", "null"] {
-            let source = format!("LET VALUE SET {}", invalid);
-
-            let error = parse(&source)
-                .expect_err("Invalid none literal must be rejected");
-
-            assert_eq!(error.code, "NXD-P1009-09");
-            assert!(error.message.contains(invalid));
-        }
-    }
-
-    #[test]
-    fn accepts_valid_none_literal() {
-        let source = "LET VALUE SET none";
-
-        parse(source).expect("Lowercase none must be accepted");
-    }
-}
+#[path = "parser_tests.rs"]
+mod tests;
