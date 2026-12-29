@@ -1,4 +1,4 @@
-use nxd_language::frontend::highlighting::collect_semantic_tokens;
+use nxd_language::frontend::tooling::highlighting::collect_semantic_tokens;
 
 fn main() {
     let cases = [
