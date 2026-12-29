@@ -232,293 +232,29 @@ Scanner
 
 Source spans remain associated with compiler structures throughout parsing, lowering, semantic analysis, and editor reporting.
 
-**Diagnostic Coverage**
+## Compiler Diagnostics
 
-NXD provides parser, warning, semantic, and compiler diagnostics through the integrated Rust compiler and Language Server Protocol infrastructure.
+NXD provides structured compiler diagnostics across its
+lexical, parsing, semantic, and warning systems.
 
-All active diagnostics support source location tracking and editor integration.
+Diagnostic identifiers are stable and organized by category:
 
----
+| Prefix | Category |
+|--------|----------|
+| NXD-LSP | Compiler build errors |
+| NXD-P | Parser and syntax diagnostics |
+| NXD-S | Semantic diagnostics |
+| NXD-W | Compiler warnings |
 
-*Parser Diagnostics* (NXD-P Series)
+Each diagnostic includes an identifier, description, and
+applicable source location.
 
-Parser diagnostics are emitted when a valid token stream cannot be transformed into a valid NXD syntax structure.
+For the complete diagnostic reference, including implemented
+and reserved diagnostics, see:
 
-Code	Description:
+[**NXD Compiler Diagnostics**](docs/compiler/COMPILER_DIAGNOSTICS.md)
 
-NXD-P1001
-Expected {kind}, got "..."
-
-NXD-P1002
-Expected {val}, got "..."
-
-NXD-P1003	
-Expected STRUCT, ENUM, UNION, or TRAIT, got "..."
-
-NXD-P1004	
-Expected CLONE, got "..."
-
-NXD-P1005
-Expected source identifier after CLONE, got "..."
-
-NXD-P1006	
-Expected TO after CLONE source, got "..."
-
-NXD-P1007
-Expected target identifier after TO, got "..."
-
-NXD-P1008	
-Expected token in primary
-
-NXD-P1009-01
-Literal expected, got "..."
-
-NXD-P1009-02  
-Invalid integer literal: {} 
-
-NXD-P1009-03  
-Invalid float literal: {} | Float literal exceeds finite range: {}
-
-NXD-P1009-04  
-Invalid list literal, expected ',' or `'}'`, got {} 
-
-NXD-P1009-05  
-Invalid map literal, expected ',' or `'}'`, got {} 
-
-NXD-P1009-06  
-Invalid lambda literal, expected ',' or `')'`, got {} 
-
-NXD-P1009-07  
-Invalid string literal: {} **(Reserved)**
-
-NXD-P1009-08  
-Invalid boolean literal: {} **(Reserved)**
-
-NXD-P1009-09  
-Invalid none literal: {}. Use 'none' instead. 
-
-
-
-NXD-P1010	
-Expected map key, got "..."
-
-NXD-P1011
-Expected TO after MOVE source
-
-NXD-P1012
-Expected type after AS/IS, got "..."
-
-NXD-P1013
-Function name must be immediately followed by `'('`
-
-NXD-P1014
-Expected an indented block
-
-NXD-P1015
-Unexpected indentation
-
----
-
-Warning Diagnostics (NXD-W Series)
-
-Warnings indicate potentially unintended code while still allowing compilation to continue.
-
-NXD-W2001
-Variable '<name>' declared but never used
-
-
-Generated when a variable is declared but never subsequently referenced.
-
-NXD-W2002
-Unreachable code
-
-
-Generated when the compiler determines that a statement or block can never be executed due to control-flow analysis.
-
-NXD-W2003
-Variable shadows existing binding
-
-
-Generated when an identifier hides an existing symbol in the current scope hierarchy.
-
-NXD-W2004
-IMPORT '<name>' declared but never used.
-
-For `IMPORT STD.IO`, a reference to `IO` or `STD.IO` counts as a use.
-For `IMPORT STD.IO AS OUT`, use the alias, for example `OUT.VALUE`.
-The warning points to the whole declaration and leaves the import in the generated code.
-
-
-NXD-W2005 
-Parameter '{}' declared but never used
-
-
-NXD-W2006 
-FUNC '{}' declared but never used.
-
-
-NXD-W2007
-Condition is always '{}'.
-
-
-NXD-W2008 
-Duplicate/redundant 'MATCH' arm '{}'.
-
-
-NXD-W2009 
-Non-exhaustive 'MATCH'.
-
-
-NXD-W2010 
-'CONST' '{}' declared but never used.
-
-
----
-
-*Semantic Diagnostics* (NXD-S Series)
-
-Semantic diagnostics are produced after parsing and IR lowering during semantic analysis.
-
-NXD-S3001
-Undefined symbol
-
-
-Generated when a referenced symbol cannot be resolved from the active symbol table.
-
-NXD-S3002
-Type mismatch
-
-
-Generated when an operation receives incompatible types.
-
-NXD-S3003
-Trait not implemented
-
-
-Trait declarations and implementations are preserved through the AST and IR and are available to semantic analysis through the trait registry.
-
-Trait conformance lookup infrastructure exists; however, no currently implemented language construct requires trait conformance during semantic analysis.
-This diagnostic remains reserved until a trait requirement, such as generic trait constraints, requires enforcement.
-
-NXD-S3004
-Invalid cast
-
-
-Generated when a cast is semantically invalid.
-
-**NXD-S3005 (ASYNC sub-codes)**
-
-NXD-S3005-01
-'AWAIT' outside 'ASYNC' function
-
-NXD-S3005-02
-'AWAIT' non-awaitable function
-
-NXD-S3005-03
-Invalid 'SPAWN' target
-
-NXD-S3005-04
-Invalid 'SEND' target
-
-NXD-S3005-05
-Invalid 'RECV' source
-
-NXD-S3005-06
-'ASYNC' context violation
-
-NXD-S3005-07
-Invalid 'PING' target
-
-NXD-S3005-08
-Invalid 'ESC' target
-
-NXD-S3005-09
-Invalid 'TIMEOUT' target
-
-NXD-S3005-10
-Invalid 'SYNC' target
-
-NXD-S3005-11
-Invalid 'CHANNEL' declaration
-
-NXD-S3005-12
-Invalid 'TASK' target
-
-NXD-S3006
-(RESERVED FOR NON-ASYNC 'SYNC')
-
-NXD-S3007
-(RESERVED FOR NON-ASYNC 'CHANNEL')
-
-NXD-S3008
-Cannot use '{}' after it has been moved
-
-
----
-
-*Compiler & LSP Diagnostics* (NXD-LSP Series)
-
-The NXD VS Code extension communicates with the Rust NXD Language Server through the Language Server Protocol.
-
-The Rust language server uses the active Rust compiler pipeline for parsing, lowering, semantic validation, and diagnostic generation.
-
-These diagnostics indicate compiler infrastructure, semantic validation, or editor integration failures rather than errors in user source code.
-
-NXD-LSP0001
-Rust NXD compiler or language server has not been built
-
-
-Generated when the extension cannot locate the required compiled Rust executable.
-
-**Typical resolution:**
-
-cargo build
-
-NXD-LSP0002
-Rust compiler validation failed
-
-
-Generated when the Rust compiler encounters an internal validation failure while processing NXD source.
-
-Typical causes may include:
-
-AST or IR construction failures
-Semantic analysis failures
-Internal compiler failures
-Compiler and LSP integration failures
-NXD-LSP0003
-Invalid compiler diagnostic response: {error}
-
-
-Generated when the VS Code extension receives an unexpected or malformed diagnostic response from the Rust language server.
-
-This diagnostic indicates an integration issue between the VS Code extension, Rust LSP, and compiler diagnostic pipeline.
-
-*Current Diagnostic Status*
-Category	Status
-Parser Diagnostics (NXD-P) - Active
-Warning Diagnostics (NXD-W)	- Active
-Semantic Diagnostics (NXD-S)	- Active
-Compiler Diagnostics (NXD-LSP)	- Active
-Rust Frontend Diagnostics	- Active
-Rust LSP Integration	- Active
-Source Span Propagation	- Active
-Full-Range Highlighting	- Active
-VS Code Integration	- Active
-Generic Constraint Resolution (S3003)	- Planned
-Source Span Support
-
-NXD diagnostics carry:
-
-line
-column
-end_line
-end_column
-
-
-This allows editor integrations to provide full-range highlighting rather than line-only diagnostics.
-
-Source spans are propagated through the native Rust compiler pipeline from frontend parsing to semantic analysis and LSP reporting.
+Diagnostics marked `RESERVED` are planned but not yet implemented.
 
 ##### VS Code Extension
 
@@ -546,108 +282,85 @@ nxdlang.nxd
 
 Current Extension Version:
 
-0.2.15
+0.4.0
 ---
-NXD File Types & Icons
+
+## NXD File Types & Icons
 
 NXD distinguishes between source files, generated artifacts, and tooling/configuration files.
 
-NXD Source Files
+### NXD Source Files
 
 Human-authored NXD source code.
 
 Examples:
 
-main.nxd
-api.nxd
-user.nxd
+- main.nxd
+- api.nxd
+- user.nxd
 
 
 Used for:
 
-Applications
-Libraries
-Services
-Runtime source
+- Applications
+- Libraries
+- Services
+- Runtime source
 
 Features:
 
-Syntax Highlighting
-Diagnostics
-Semantic Analysis
-LSP Support
-Generated NXD Artifacts
+Syntax Highlighting, Diagnostics, Semantic Analysis, LSP Support, Generated NXD Artifacts
 
 Machine-generated files produced by NXD tooling, runtime services, or compiler infrastructure.
 
 Examples:
 
-module.ir.nxd
-module.runtime.nxd
-module.generated.nxd
+- module.ir.nxd
+- module.runtime.nxd
+- module.generated.nxd
 
 
 Used for:
 
-IR inspection
-Runtime generation
-Build outputs
-Compiler debugging
+- IR inspection
+- Runtime generation
+- Build outputs
+- Compiler debugging
 
 These files are intended primarily for analysis and troubleshooting rather than direct modification.
 
-NXD Tooling & Configuration Files
+### NXD Tooling & Configuration Files
 
 Project configuration, runtime metadata, dependency tracking, and ecosystem tooling support.
 
 Examples:
 
-nxd.toml
-runtime.nxd.toml
-security.nxd.toml
-nxd.lock
+- nxd.toml
+- runtime.nxd.toml
+- security.nxd.toml
+- nxd.lock
 
 
 Comparable to:
 
-Cargo.toml
-Cargo.lock
-package.json
-package-lock.json
-pyproject.toml
+- Cargo.toml
+- Cargo.lock
+- package.json
+- package-lock.json
+- pyproject.toml
 
 
-Used for:
-
-Build configuration
-Runtime configuration
-Security policies
-Dependency management
-Toolchain metadata
-Active Development Focus
-Compiler
-Rust parser refinement
-Rust scanner refinement
-AST and IR maturation
-Semantic conformance expansion
-Validation framework growth
-Diagnostic coverage expansion
-Compiler pipeline stabilization
-Archived Python reference organization
-Language Server
-Rust LSP stabilization
-Compiler and editor diagnostic parity
-Editor integration testing
-Diagnostic response validation
-Additional language intelligence
-Backends
-Active
+## Backends
+**Active:**
 Nim
-Planned
+
+**Planned:**
 D
 Elixir
-Runtime Research
+
 ---
+
+## Runtime Research
 Current runtime exploration areas include:
 
 runtime/
@@ -661,9 +374,13 @@ runtime/
 
 
 Current runtime work remains exploratory and research-oriented.
+
 ---
-Project Maturity
-Completed
+
+## Project Maturity
+
+### Completed:
+
 Core Language Specification
 Rust Scanner
 Rust Parser
@@ -690,7 +407,9 @@ Contributor Documentation
 Archived Python Reference Implementation
 Public Repository
 Public Website
-In Progress
+
+### In Progress:
+
 Rust Parser Enhancement
 Rust Scanner Enhancement
 AST and IR Refinement
@@ -700,7 +419,9 @@ Rust LSP Maturation
 Validation Documentation Expansion
 Runtime Architecture Research
 Repository Consolidation
-Planned
+
+### Planned:
+
 D Backend
 Elixir Backend
 Generic Constraint Resolution
@@ -725,25 +446,25 @@ By defining semantics first and implementation strategies second, NXD seeks to p
 
 The migration from a Python frontend to a Rust frontend does not redefine NXD. It changes the compiler implementation while preserving the language's intended behavior.
 
-Target Ecosystems
+## Target Ecosystems
 
 NXD initially targets:
 
-Nim
+**Nim**
 
 Native systems development and broad backend support.
 
-D
+**D**
 
 Native systems programming with high-performance execution.
 
-Elixir
+**Elixir**
 
 Distributed and fault-tolerant execution through the Erlang VM.
 
 Each ecosystem was selected to explore how a single semantic model can be realized across dramatically different execution environments while preserving observable behavior.
 
-Why Follow NXD?
+## Why Follow NXD?
 
 NXD may be interesting to developers interested in:
 
@@ -767,10 +488,12 @@ Whether executed through transpilation, generated runtime support, native compil
 
 The unified Rust compiler and language server provide the current implementation foundation for advancing that vision while the archived Python frontend preserves the project's original reference architecture.
 
-Status
+## Status
 Compiler: Rust-Native and Under Active Validation
 Frontend: Rust Migration Complete
-Backend: Rust
+Compiler Implementation: Rust
+Active Transpilation Backend: Nim
+Planned Backends: D, Elixir
 Language Server: Rust
 Migration: Behavioral Parity Achieved
 Archived Reference: Original Python Frontend Preserved
