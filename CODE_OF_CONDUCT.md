@@ -13,7 +13,7 @@
 ---
 
 # RO960 Code of Conduct
-### *Our Commitment*
+### Our Commitment
 
 The NXD project is committed to maintaining a welcoming, productive, and respectful environment for everyone participating in the project.
 
@@ -66,7 +66,12 @@ Final decisions regarding the direction of NXD and its official projects are mad
 
 #### Scope
 
-This Code of Conduct applies to official NXD project spaces:[nxd_language](https://github.com/GTS-AppliedTech/nxd_language), [nxd-extension](https://github.com/GTS-AppliedTech/nxd-extension), [nxdlang.org](https://github.com/GTS-AppliedTech/nxdlang.org), and [nxd-rust-frontend](https://github.com/GTS-AppliedTech/nxd-rust-frontend). Including and not limited to: issue trackers, pull requests, discussions, and other community spaces managed by the project.
+This Code of Conduct applies to official NXD project spaces:
+- [nxd_language](https://github.com/GTS-AppliedTech/nxd_language), 
+- [nxd-extension](https://github.com/GTS-AppliedTech/nxd-extension), 
+- [nxdlang.org](https://github.com/GTS-AppliedTech/nxdlang.org), 
+- [nxdlang_lsp](https://github.com/GTS-AppliedTech/nxdlang_lsp), and 
+- [nxd-rust-frontend](https://github.com/GTS-AppliedTech/nxd-rust-frontend). Including and not limited to: issue trackers, pull requests, discussions, and other community spaces managed by the project.
 
 ---
 
@@ -79,7 +84,8 @@ Project maintainers are responsible for interpreting and enforcing these standar
 Reports involving conduct concerns should be made privately to the project maintainers when possible.
 
 Reports will be reviewed as fairly and confidentially as reasonably possible.
-Good Faith
+
+#### Good Faith
 
 This Code of Conduct exists to support productive collaboration, not to prevent reasonable technical disagreement or good-faith criticism.
 Everyone participating in the NXD project is expected to apply these standards with reasonable judgment and good faith.
