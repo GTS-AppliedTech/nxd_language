@@ -52,7 +52,7 @@
 - NXD-W2001 Variable '<name>' declared but never used 
 - NXD-W2002 Unreachable code
 - NXD-W2003 Variable shadows existing binding
-- NXD-W2004 *(RESERVED UNUSED 'IMPORT')*
+- NXD-W2004 IMPORT '<name>' declared but never used.
 - NXD-W2005 Parameter '{}' declared but never used
 - NXD-W2006 FUNC '{}' declared but never used.
 - NXD-W2007 Condition is always '{}'.

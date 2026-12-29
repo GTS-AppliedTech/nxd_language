@@ -341,8 +341,12 @@ Variable shadows existing binding
 
 Generated when an identifier hides an existing symbol in the current scope hierarchy.
 
-NXD-W2004 
-*(RESERVED UNUSED 'IMPORT')*
+NXD-W2004
+IMPORT '<name>' declared but never used.
+
+For `IMPORT STD.IO`, a reference to `IO` or `STD.IO` counts as a use.
+For `IMPORT STD.IO AS OUT`, use the alias, for example `OUT.VALUE`.
+The warning points to the whole declaration and leaves the import in the generated code.
 
 
 NXD-W2005 
