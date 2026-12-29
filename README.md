@@ -284,98 +284,71 @@ Current Extension Version:
 
 0.4.0
 ---
-NXD File Types & Icons
+
+## NXD File Types & Icons
 
 NXD distinguishes between source files, generated artifacts, and tooling/configuration files.
 
-NXD Source Files
+### NXD Source Files
 
 Human-authored NXD source code.
 
 Examples:
 
-main.nxd
-api.nxd
-user.nxd
+- main.nxd
+- api.nxd
+- user.nxd
 
 
 Used for:
 
-Applications
-Libraries
-Services
-Runtime source
+- Applications
+- Libraries
+- Services
+- Runtime source
 
 Features:
 
-Syntax Highlighting
-Diagnostics
-Semantic Analysis
-LSP Support
-Generated NXD Artifacts
+Syntax Highlighting, Diagnostics, Semantic Analysis, LSP Support, Generated NXD Artifacts
 
 Machine-generated files produced by NXD tooling, runtime services, or compiler infrastructure.
 
 Examples:
 
-module.ir.nxd
-module.runtime.nxd
-module.generated.nxd
+- module.ir.nxd
+- module.runtime.nxd
+- module.generated.nxd
 
 
 Used for:
 
-IR inspection
-Runtime generation
-Build outputs
-Compiler debugging
+- IR inspection
+- Runtime generation
+- Build outputs
+- Compiler debugging
 
 These files are intended primarily for analysis and troubleshooting rather than direct modification.
 
-NXD Tooling & Configuration Files
+### NXD Tooling & Configuration Files
 
 Project configuration, runtime metadata, dependency tracking, and ecosystem tooling support.
 
 Examples:
 
-nxd.toml
-runtime.nxd.toml
-security.nxd.toml
-nxd.lock
+- nxd.toml
+- runtime.nxd.toml
+- security.nxd.toml
+- nxd.lock
 
 
 Comparable to:
 
-Cargo.toml
-Cargo.lock
-package.json
-package-lock.json
-pyproject.toml
+- Cargo.toml
+- Cargo.lock
+- package.json
+- package-lock.json
+- pyproject.toml
 
-
-Used for:
-
-Build configuration
-Runtime configuration
-Security policies
-Dependency management
-Toolchain metadata
-Active Development Focus
-Compiler
-Rust parser refinement
-Rust scanner refinement
-AST and IR maturation
-Semantic conformance expansion
-Validation framework growth
-Diagnostic coverage expansion
-Compiler pipeline stabilization
-Archived Python reference organization
-Language Server
-Rust LSP stabilization
-Compiler and editor diagnostic parity
-Editor integration testing
-Diagnostic response validation
-Additional language intelligence
 
 ## Backends
 **Active:**
