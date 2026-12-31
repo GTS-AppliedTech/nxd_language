@@ -60,10 +60,10 @@ fn print_response(response: &ValidationResponse) {
 
                 "diagnostics": [
                     {
-                        "code": "NXD-LSP0003",
+                        "code": "NXD-C0002",
 
                         "message": format!(
-                            "NXD-LSP0003: Failed to serialize diagnostic response: {}",
+                            "NXD-C0002: Failed to serialize compiler diagnostic response: {}",
                             error,
                         ),
 
@@ -89,10 +89,10 @@ fn main() {
             ok: false,
 
             diagnostics: vec![LspDiagnostic {
-                code: "NXD-LSP0002".to_string(),
+                code: "NXD-C0001".to_string(),
 
                 message: format!(
-                    "NXD-LSP0002: Failed to read NXD source from stdin: {}",
+                    "NXD-C0001: Failed to read NXD source from stdin: {}",
                     error,
                 ),
 

@@ -16,10 +16,8 @@
 
 ### **COMPILER SPECIFIC ERROR CODES:**
 
-- NXD-LSP0001 Rust semantic compiler has not been built
-- NXD-LSP0002 Rust semantic validation failed
-- NXD-LSP0003 Invalid semantic diagnostic response: {error}
-
+- NXD-C0001 Failed to read NXD source from standard input
+- NXD-C0002 Failed to serialize compiler diagnostic response
 
 ### **PARSER CODES:**
 
@@ -38,7 +36,7 @@
 - NXD-P1009-05  Invalid map literal, expected ',' or `'}'`, got {} 
 - NXD-P1009-06  Invalid lambda literal, expected ',' or `')'`, got {} 
 - NXD-P1009-07  Invalid string literal: {} **(Reserved)**
-- NXD-P1009-08  Invalid boolean literal: {} **(Reserved)**
+- NXD-P1009-08  Invalid boolean literal: {}. Use {} instead.
 - NXD-P1009-09  Invalid none literal: {}. Use 'none' instead.
 - NXD-P1010 Expected map key, got {}
 - NXD-P1011 Expected 'TO' after 'MOVE' source, got {}
