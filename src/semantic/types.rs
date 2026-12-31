@@ -16,8 +16,8 @@ pub fn check_type(expected: &str, actual: &str) -> Result<(), SemanticError> {
         });
     }
 
-    // TODO: generic resolution
-    // TODO: trait-based type compatibility
+    // TODO: generic resolution gh Issue #1
+    // TODO: trait-based type compatibility gh Issue #1
 
     Err(SemanticError::TypeMismatch {
         expected: expected.to_string(),

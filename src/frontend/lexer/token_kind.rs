@@ -35,7 +35,7 @@ pub const TOKEN_SPEC: &[TokenRule] = &[
         kind: TokenKind::Newline,
         pattern: r"\r\n|\r|\n",
     },
-    // TODO: Verify string regex translation
+    // TODO: Verify string regex translation. gh Issue #14
     TokenRule {
         kind: TokenKind::String,
         pattern: r#"\"([^\"\\]|\\.)*\""#,
