@@ -21,6 +21,7 @@ pub enum TokenKind {
     LowType,
     Fn,
     LowName,
+    InvalidIdent,
     Mismatch,
 }
 
@@ -110,6 +111,10 @@ pub const TOKEN_SPEC: &[TokenRule] = &[
     TokenRule {
         kind: TokenKind::LowName,
         pattern: r"[a-z_][a-z0-9_]*",
+    },
+    TokenRule {
+        kind: TokenKind::InvalidIdent,
+        pattern: r"[A-Za-z_][A-Za-z0-9_]*",
     },
     TokenRule {
         kind: TokenKind::Mismatch,

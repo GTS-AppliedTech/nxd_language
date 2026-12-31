@@ -91,10 +91,7 @@ fn main() {
             diagnostics: vec![LspDiagnostic {
                 code: "NXD-C0001".to_string(),
 
-                message: format!(
-                    "NXD-C0001: Failed to read NXD source from stdin: {}",
-                    error,
-                ),
+                message: format!("NXD-C0001: Failed to read NXD source from stdin: {}", error,),
 
                 line: 1,
                 column: 1,

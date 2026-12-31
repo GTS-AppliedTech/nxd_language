@@ -19,6 +19,8 @@
 - NXD-C0001 Failed to read NXD source from standard input
 - NXD-C0002 Failed to serialize compiler diagnostic response
 
+---
+
 ### **PARSER CODES:**
 
 - NXD-P1001 Expected {kind}, got {}
@@ -45,6 +47,8 @@
 - NXD-P1014 Expected an indented block
 - NXD-P1015 Unexpected indentation
 
+---
+
 ### **WARNING CODES:**
 
 - NXD-W2001 Variable '<name>' declared but never used 
@@ -61,6 +65,7 @@
 - NXD-W2009 Non-exhaustive 'MATCH'.
 - NXD-W2010 'CONST' '{}' declared but never used.
 
+---
 
 ### **SEMANTICS CODES:**
 
@@ -85,6 +90,15 @@
 - NXD-S3007 *(RESERVED FOR 'CHANNEL' AS NON-ASYNC)*
 - NXD-S3008 Cannot use '{}' after it has been moved
 
+---
+
+### **LEXER CODES**
+
+- NXD-L4001: Invalid mixed-case identifier '{}'. NXD identifiers must be uppercase.
+- NXD-L4002: Unable to tokenize source at line {}, column {}
+- NXD-L4003: Unexpected character {:?}
+
+---
 
 ***Note NXD-S3003: Trait not implemented:
 *Trait declarations and implementations are preserved through the AST and IR and are* *available to semantic analysis through the trait registry.*

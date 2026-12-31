@@ -136,7 +136,7 @@ pub fn lex(src: &str) -> Result<Vec<Token>, LexerError> {
         let Some((kind, value)) = matched_rule else {
             return Err(LexerError {
                 message: format!(
-                    "Unable to tokenize source at line {}, column {}",
+                    "NXD-L4002: Unable to tokenize source at line {}, column {}",
                     line, column
                 ),
                 span: SourceSpan {
@@ -151,6 +151,21 @@ pub fn lex(src: &str) -> Result<Vec<Token>, LexerError> {
         let character_count = value.chars().count();
 
         match kind {
+            TokenKind::InvalidIdent => {
+                return Err(LexerError {
+                    message: format!(
+                        "NXD-L4001: Invalid mixed-case identifier '{}'. NXD identifiers must be uppercase.",
+                        value
+                    ),
+                    span: SourceSpan {
+                        line,
+                        column,
+                        end_line: line,
+                        end_column: column + character_count as u32,
+                    },
+                });
+            }
+
             TokenKind::Skip => {
                 column += character_count as u32;
             }
@@ -169,7 +184,7 @@ pub fn lex(src: &str) -> Result<Vec<Token>, LexerError> {
 
             TokenKind::Mismatch => {
                 return Err(LexerError {
-                    message: format!("Unexpected character {:?}", value),
+                    message: format!("NXD-L4003: Unexpected character {:?}", value),
                     span: SourceSpan {
                         line,
                         column,
