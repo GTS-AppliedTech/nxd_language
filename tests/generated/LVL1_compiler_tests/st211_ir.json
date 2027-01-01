@@ -1,0 +1,17 @@
+{
+  "module": {
+    "name": "ANONYMOUS",
+    "name_span": {
+      "line": 0,
+      "column": 0,
+      "end_line": 0,
+      "end_column": 0
+    },
+    "imports": []
+  },
+  "types": [],
+  "traits": [],
+  "impls": [],
+  "functions": [],
+  "statements": []
+}
