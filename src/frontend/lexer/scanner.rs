@@ -222,5 +222,5 @@ pub fn lex(src: &str) -> Result<Vec<Token>, LexerError> {
 }
 
 #[cfg(test)]
-#[path = "lexer_tests.rs"]
+#[path = "scanner_tests.rs"]
 mod tests;

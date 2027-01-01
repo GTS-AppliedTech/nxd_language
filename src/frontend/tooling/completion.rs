@@ -751,5 +751,5 @@ pub fn expected_call_argument_type_at_position(
 }
 
 #[cfg(test)]
-#[path = "tooling_tests.rs"]
-mod tooling_tests;
+#[path = "completion_tests.rs"]
+mod tests;

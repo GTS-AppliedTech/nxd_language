@@ -160,5 +160,5 @@ pub fn validate_source(source: &str) -> ValidationResult {
 }
 
 #[cfg(test)]
-#[path = "diagnostics_tests.rs"]
+#[path = "validation_tests.rs"]
 mod tests;

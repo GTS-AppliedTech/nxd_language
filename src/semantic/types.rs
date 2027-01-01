@@ -119,5 +119,5 @@ pub fn arithmetic_result_type(
 }
 
 #[cfg(test)]
-#[path = "semantic_tests.rs"]
+#[path = "types_tests.rs"]
 mod tests;
