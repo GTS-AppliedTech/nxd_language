@@ -15,7 +15,7 @@
 
 # RO920 MIT License
 
-##### Copyright (c) 2026 G.T.S. Applied Technologies LLC
+##### Copyright (c) 2026-2027 G.T.S. Applied Technologies LLC
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
