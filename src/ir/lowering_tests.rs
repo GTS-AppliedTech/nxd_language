@@ -149,7 +149,7 @@ fn lowers_match_preserves_pattern_span() {
             column: 7,
         }),
         arms: vec![AstMatchArm {
-            pattern: "SUCCESS".to_string(),
+            pattern: AstPattern::Identifier("SUCCESS".to_string()),
             pattern_span: pattern_span.clone(),
             body: vec![],
         }],
