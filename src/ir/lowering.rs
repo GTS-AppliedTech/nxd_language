@@ -216,6 +216,11 @@ pub fn lower_statement(ast: &AstStatement) -> IRStatement {
                 .iter()
                 .map(|arm| IRMatchArm {
                     pattern: arm.pattern.as_str().to_string(),
+                    pattern_kind: match &arm.pattern {
+                        AstPattern::Number(_) => IRPatternKind::Number,
+                        AstPattern::String(_) => IRPatternKind::String,
+                        AstPattern::Identifier(_) => IRPatternKind::Identifier,
+                    },
                     pattern_span: arm.pattern_span.clone(),
                     body: arm.body.iter().map(lower_statement).collect(),
                 })

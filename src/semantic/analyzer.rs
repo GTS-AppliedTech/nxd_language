@@ -447,8 +447,9 @@ impl Analyzer {
                 else_result?;
             }
             IRStatement::Match(m) => {
-                self.analyze_expr(&m.scrutinee, is_async)?;
-                validate_match_arms(&m.arms)?;
+                let scrutinee_type = self.analyze_expr(&m.scrutinee, is_async)?;
+
+                validate_match_arms(&m.arms, &scrutinee_type, &self.symbols)?;
 
                 for arm in &m.arms {
                     for statement in &arm.body {

@@ -89,6 +89,9 @@
 - NXD-S3006 *(RESERVED FOR 'SYNC' AS NON-ASYNC)*
 - NXD-S3007 *(RESERVED FOR 'CHANNEL' AS NON-ASYNC)*
 - NXD-S3008 Cannot use '{}' after it has been moved
+- NXD-S3009-01 Variant '{}' does not exist in type '{}'
+- NXD-S3009-02 Non-exhaustive MATCH (RESERVED)
+- NXD-S3009-03 MATCH pattern type '{}' is incompatible with scrutinee type '{}' 
 
 ---
 

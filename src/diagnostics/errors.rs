@@ -45,6 +45,16 @@ pub enum SemanticError {
         end_line: u32,
         end_column: u32,
     },
+    InvalidMatchVariant {
+        variant: String,
+        type_name: String,
+        span: SourceSpan,
+    },
+    IncompatibleMatchPattern {
+        expected: String,
+        actual: String,
+        span: SourceSpan,
+    },
 }
 
 #[derive(Debug)]
@@ -142,6 +152,10 @@ impl SemanticError {
             SemanticError::InvalidAsyncUsage { .. } => "NXD-S3005",
 
             SemanticError::UseAfterMove { .. } => "NXD-S3008",
+
+            SemanticError::InvalidMatchVariant { .. } => "NXD-S3009-01",
+
+            SemanticError::IncompatibleMatchPattern { .. } => "NXD-S3009-03",
         }
     }
 
@@ -149,9 +163,13 @@ impl SemanticError {
         match self {
             SemanticError::UndefinedSymbol { line, .. }
             | SemanticError::UnsupportedBinaryOperator { line, .. } => *line,
+
             SemanticError::TypeMismatch {
                 span: Some(span), ..
-            } => span.line,
+            }
+            | SemanticError::InvalidMatchVariant { span, .. } => span.line,
+            SemanticError::IncompatibleMatchPattern { span, .. } => span.line,
+
             _ => 1,
         }
     }
@@ -160,9 +178,13 @@ impl SemanticError {
         match self {
             SemanticError::UndefinedSymbol { column, .. }
             | SemanticError::UnsupportedBinaryOperator { column, .. } => *column,
+
             SemanticError::TypeMismatch {
                 span: Some(span), ..
-            } => span.column,
+            }
+            | SemanticError::InvalidMatchVariant { span, .. } => span.column,
+            SemanticError::IncompatibleMatchPattern { span, .. } => span.column,
+
             _ => 1,
         }
     }
@@ -171,9 +193,13 @@ impl SemanticError {
         match self {
             SemanticError::UndefinedSymbol { end_line, .. }
             | SemanticError::UnsupportedBinaryOperator { end_line, .. } => *end_line,
+
             SemanticError::TypeMismatch {
                 span: Some(span), ..
-            } => span.end_line,
+            }
+            | SemanticError::InvalidMatchVariant { span, .. } => span.end_line,
+            SemanticError::IncompatibleMatchPattern { span, .. } => span.end_line,
+
             _ => 1,
         }
     }
@@ -182,12 +208,17 @@ impl SemanticError {
         match self {
             SemanticError::UndefinedSymbol { end_column, .. }
             | SemanticError::UnsupportedBinaryOperator { end_column, .. } => *end_column,
+
             SemanticError::TypeMismatch {
                 span: Some(span), ..
-            } => span.end_column,
+            }
+            | SemanticError::InvalidMatchVariant { span, .. } => span.end_column,
+            SemanticError::IncompatibleMatchPattern { span, .. } => span.end_column,
+
             _ => 1,
         }
     }
+
     pub fn message(&self) -> String {
         match self {
             SemanticError::UndefinedSymbol { name, .. } => {
@@ -233,6 +264,24 @@ impl SemanticError {
 
             SemanticError::UseAfterMove { name, .. } => {
                 format!("NXD-S3008: Cannot use '{}' after it has been moved", name)
+            }
+
+            SemanticError::InvalidMatchVariant {
+                variant, type_name, ..
+            } => {
+                format!(
+                    "NXD-S3009-01: Variant '{}' does not exist in type '{}'",
+                    variant, type_name
+                )
+            }
+
+            SemanticError::IncompatibleMatchPattern {
+                expected, actual, ..
+            } => {
+                format!(
+                    "NXD-S3009-03: MATCH pattern type '{}' is incompatible with scrutinee type '{}'",
+                    actual, expected
+                )
             }
         }
     }
