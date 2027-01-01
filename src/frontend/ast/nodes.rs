@@ -181,8 +181,24 @@ pub struct AstMatch {
 }
 
 #[derive(Clone, Debug)]
+pub enum AstPattern {
+    Number(String),
+    String(String),
+    Identifier(String),
+}
+
+impl AstPattern {
+    pub fn as_str(&self) -> &str {
+        match self {
+            AstPattern::Number(value)
+            | AstPattern::String(value)
+            | AstPattern::Identifier(value) => value,
+        }
+    }
+}
+#[derive(Clone, Debug)]
 pub struct AstMatchArm {
-    pub pattern: String,
+    pub pattern: AstPattern,
     pub pattern_span: SourceSpan,
     pub body: Vec<AstStatement>,
 }

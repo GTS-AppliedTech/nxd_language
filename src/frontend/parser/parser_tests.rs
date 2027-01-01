@@ -138,3 +138,36 @@ fn accepts_valid_boolean_literals() {
         parse(&source).expect("Valid boolean literal must be accepted");
     }
 }
+
+#[test]
+fn classifies_match_patterns() {
+    let cases = [
+        ("42", "number"),
+        (r#""TEXT""#, "string"),
+        ("SUCCESS", "identifier"),
+    ];
+
+    for (source, expected) in cases {
+        let mut parser = Parser::new(source, false).expect("Lexer should accept MATCH pattern");
+
+        let (pattern, span) = parser
+            .parse_pattern()
+            .expect("Parser should classify MATCH pattern");
+
+        match (pattern, expected) {
+            (AstPattern::Number(value), "number") => {
+                assert_eq!(value, "42");
+            }
+            (AstPattern::String(value), "string") => {
+                assert_eq!(value, r#""TEXT""#);
+            }
+            (AstPattern::Identifier(value), "identifier") => {
+                assert_eq!(value, "SUCCESS");
+            }
+            _ => panic!("Unexpected MATCH pattern classification"),
+        }
+
+        assert_eq!(span.line, 1);
+        assert_eq!(span.column, 1);
+    }
+}

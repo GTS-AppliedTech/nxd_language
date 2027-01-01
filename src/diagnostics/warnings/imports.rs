@@ -156,7 +156,7 @@ impl<'a> ImportUsage<'a> {
             AstStatement::Match(s) => {
                 self.expression(&s.scrutinee);
                 for arm in &s.arms {
-                    self.reference(&arm.pattern);
+                    self.reference(arm.pattern.as_str());
                     self.block(&arm.body);
                 }
                 if let Some(otherwise) = &s.otherwise {

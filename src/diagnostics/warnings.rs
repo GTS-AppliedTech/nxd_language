@@ -791,12 +791,12 @@ fn check_redundant_match_arms(match_statement: &AstMatch, warnings: &mut Vec<War
     let mut seen_patterns = HashSet::new();
 
     for arm in &match_statement.arms {
-        if !seen_patterns.insert(arm.pattern.clone()) {
+        if !seen_patterns.insert(arm.pattern.as_str().to_string()) {
             warnings.push(WarningDiagnostic::new(
                 "NXD-W2008",
                 format!(
                     "NXD-W2008: Duplicate/redundant MATCH arm '{}'.",
-                    arm.pattern
+                    arm.pattern.as_str()
                 ),
                 arm.pattern_span.clone(),
             ));

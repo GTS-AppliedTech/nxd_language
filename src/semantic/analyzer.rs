@@ -7,7 +7,7 @@ use crate::semantic::{
     casts::{check_as_cast, check_is},
     ownership::{OwnershipOp, check_ownership},
     patterns::validate_match_arms,
-    symbols::{Symbol, SymbolTable},
+    symbols::{Symbol, SymbolTable, TypeKind},
     traits::TraitRegistry,
     types::{
         arithmetic_result_type, channel_type, check_type, process_handle_type,
@@ -100,7 +100,9 @@ impl Analyzer {
             &module.name,
             Symbol::Type {
                 name: module.name.clone(),
+                kind: TypeKind::Module,
                 fields: HashMap::new(),
+                variants: Vec::new(),
             },
         );
         Ok(())
@@ -120,7 +122,9 @@ impl Analyzer {
                         &s.name,
                         Symbol::Type {
                             name: s.name.clone(),
+                            kind: TypeKind::Struct,
                             fields,
+                            variants: Vec::new(),
                         },
                     );
                 }
@@ -129,7 +133,9 @@ impl Analyzer {
                         &e.name,
                         Symbol::Type {
                             name: e.name.clone(),
+                            kind: TypeKind::Enum,
                             fields: HashMap::new(),
+                            variants: e.variants.clone(),
                         },
                     );
                 }
@@ -138,7 +144,13 @@ impl Analyzer {
                         &u.name,
                         Symbol::Type {
                             name: u.name.clone(),
+                            kind: TypeKind::Union,
                             fields: HashMap::new(),
+                            variants: u
+                                .variants
+                                .iter()
+                                .map(|variant| variant.kind.clone())
+                                .collect(),
                         },
                     );
                 }
@@ -1214,3 +1226,7 @@ impl Analyzer {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "analyzer_tests.rs"]
+mod tests;

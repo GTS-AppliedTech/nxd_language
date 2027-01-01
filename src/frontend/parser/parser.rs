@@ -1327,21 +1327,29 @@ impl Parser {
         })
     }
 
-    pub fn parse_pattern(&mut self) -> Result<(String, SourceSpan), ParserError> {
+    pub fn parse_pattern(&mut self) -> Result<(AstPattern, SourceSpan), ParserError> {
         let token = self.current().cloned().unwrap();
 
-        if matches!(token.kind, TokenKind::Number | TokenKind::String) {
-            let token = self.eat(Some(token.kind), None)?;
-            let span = token.span();
+        let pattern = match token.kind {
+            TokenKind::Number => {
+                let token = self.eat(Some(TokenKind::Number), None)?;
+                AstPattern::Number(token.lexeme)
+            }
 
-            return Ok((token.lexeme, span));
-        }
+            TokenKind::String => {
+                let token = self.eat(Some(TokenKind::String), None)?;
+                AstPattern::String(token.lexeme)
+            }
 
-        let token = self.eat(Some(TokenKind::Ident), None)?;
-        let span = token.span();
+            _ => {
+                let token = self.eat(Some(TokenKind::Ident), None)?;
+                AstPattern::Identifier(token.lexeme)
+            }
+        };
 
-        Ok((token.lexeme, span))
+        Ok((pattern, token.span()))
     }
+
     pub fn parse_spawn(&mut self) -> Result<AstCall, ParserError> {
         self.eat(Some(TokenKind::Keyword), Some("SPAWN"))?;
 

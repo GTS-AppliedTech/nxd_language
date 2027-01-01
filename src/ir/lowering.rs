@@ -215,7 +215,7 @@ pub fn lower_statement(ast: &AstStatement) -> IRStatement {
                 .arms
                 .iter()
                 .map(|arm| IRMatchArm {
-                    pattern: arm.pattern.clone(),
+                    pattern: arm.pattern.as_str().to_string(),
                     pattern_span: arm.pattern_span.clone(),
                     body: arm.body.iter().map(lower_statement).collect(),
                 })
@@ -320,5 +320,5 @@ pub fn lower_literal(ast: &AstLiteral) -> IRLiteral {
 }
 
 #[cfg(test)]
-#[path = "ir_tests.rs"]
+#[path = "lowering_tests.rs"]
 mod tests;

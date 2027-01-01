@@ -2,6 +2,14 @@ use crate::diagnostics::span::SourceSpan;
 use std::collections::HashMap;
 
 #[derive(Clone, Debug)]
+pub enum TypeKind {
+    Module,
+    Struct,
+    Enum,
+    Union,
+}
+
+#[derive(Clone, Debug)]
 pub enum Symbol {
     Var {
         name: String,
@@ -20,7 +28,9 @@ pub enum Symbol {
     },
     Type {
         name: String,
+        kind: TypeKind,
         fields: HashMap<String, String>,
+        variants: Vec<String>,
     },
     Trait {
         name: String,
