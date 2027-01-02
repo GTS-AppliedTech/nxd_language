@@ -3,6 +3,7 @@ pub enum TokenKind {
     Newline,
     Skip,
     Number,
+    HexLiteral,
     Dot,
     String,
     LBrace,
@@ -39,6 +40,10 @@ pub const TOKEN_SPEC: &[TokenRule] = &[
     TokenRule {
         kind: TokenKind::String,
         pattern: r#"\"([^\"\\]|\\.)*\""#,
+    },
+    TokenRule {
+        kind: TokenKind::HexLiteral,
+        pattern: r"HEX[ \t]+[0-9A-Fa-f]+",
     },
     TokenRule {
         kind: TokenKind::Number,

@@ -1,6 +1,12 @@
 {
   "module": {
     "name": "TEST",
+    "name_span": {
+      "line": 1,
+      "column": 8,
+      "end_line": 1,
+      "end_column": 12
+    },
     "imports": []
   },
   "types": [

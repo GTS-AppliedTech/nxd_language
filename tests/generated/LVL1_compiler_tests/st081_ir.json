@@ -1,0 +1,47 @@
+{
+  "module": {
+    "name": "HEX_MIXED_TEST",
+    "name_span": {
+      "line": 1,
+      "column": 8,
+      "end_line": 1,
+      "end_column": 22
+    },
+    "imports": []
+  },
+  "types": [],
+  "traits": [],
+  "impls": [],
+  "functions": [],
+  "statements": [
+    {
+      "Let": {
+        "name": "VALUE",
+        "value": {
+          "Literal": {
+            "Int": 3735928559
+          }
+        },
+        "span": {
+          "line": 3,
+          "column": 9,
+          "end_line": 3,
+          "end_column": 10
+        }
+      }
+    },
+    {
+      "Return": {
+        "Var": {
+          "name": "VALUE",
+          "span": {
+            "line": 4,
+            "column": 12,
+            "end_line": 4,
+            "end_column": 17
+          }
+        }
+      }
+    }
+  ]
+}

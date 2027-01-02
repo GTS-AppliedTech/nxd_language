@@ -1,6 +1,12 @@
 {
   "module": {
     "name": "ANONYMOUS",
+    "name_span": {
+      "line": 0,
+      "column": 0,
+      "end_line": 0,
+      "end_column": 0
+    },
     "imports": []
   },
   "types": [],
@@ -55,6 +61,12 @@
                   }
                 ]
               }
+            },
+            "span": {
+              "line": 5,
+              "column": 9,
+              "end_line": 5,
+              "end_column": 10
             }
           }
         },
@@ -94,7 +106,14 @@
                 }
               }
             ],
-            "else_branch": []
+            "else_branch": [],
+            "then_span": {
+              "line": 8,
+              "column": 9,
+              "end_line": 9,
+              "end_column": 9
+            },
+            "else_span": null
           }
         }
       ]

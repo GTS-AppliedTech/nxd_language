@@ -17,11 +17,11 @@
 
 Below is the complete, structured NXD identifier specification 
 
-NXD Identifier Rules (Capitalized)
+## NXD Identifier Rules (Capitalized)
 
 1. Identifier Character Set
 
-Identifiers may contain:
+**Identifiers may contain:**
 
 • A–Z (uppercase letters only)
 • 0–9 (digits)
@@ -30,7 +30,7 @@ Identifiers may contain:
 
 This gives you predictable, easy‑to‑tokenize identifiers.
 
-Examples:
+**Examples:**
 
 X
 MY_VAR
@@ -63,7 +63,7 @@ This prevents ambiguity with numeric literals and operators.
 
 This is your signature rule.
 
-Identifiers must be:
+**Identifiers must be:**
 
 • fully capitalized
 • no lowercase letters allowed
@@ -89,7 +89,7 @@ This gives NXD a unique visual identity and makes parsing trivial.
 
 4. Identifier Categories
 
-Identifiers fall into these categories:
+**Identifiers fall into these categories:**
 
 • Variable identifiers
 • Function identifiers
@@ -105,7 +105,7 @@ All follow the same capitalization rule.
 
 5. Identifier Naming Conventions
 
-To keep NXD readable and consistent:
+**To keep NXD readable and consistent:**
 
 • Use _ to separate words
 • Avoid long identifiers
@@ -196,8 +196,9 @@ Why these identifier rules are perfect for NXD
 • Perfect for documentation generation
 • Perfect for AST and IR design
 
+---
 
-NXD Keyword List (Capitalized)
+## NXD Keyword List (Capitalized)
 
 
 Core Declarations
@@ -414,46 +415,72 @@ Why this operator list works
 
 This operator list is strong enough to support NXD as a standalone language and as a transpiler.
 
+---
 
-NXD Literal Rules (All literals are lowercase)
+## NXD Literal Rules
 
-NXD literals are always lowercase, which creates a clean visual contrast against your capitalized identifiers, keywords, and operators.
+NXD uses lowercase spellings for Boolean, none, and primitive type literals. Numeric literals use their defined notation, including case-insensitive hexadecimal digits introduced by the uppercase HEX marker.
 
+### Numeric Literals
 
-Numeric Literals
+NXD supports numeric literals representing integer and floating-point values.
 
-Numeric literals are always lowercase and may include:
+Numeric notation is distinct from the resulting numeric type.
 
-• integers
-• floats
-• scientific notation
-• binary
-• hex
+Supported numeric representations:
 
+Decimal integers
+Floating-point literals
+Hexadecimal integers introduced by HEX
 
-Valid examples
+**Decimal integer examples:**
 
 0
 1
 42
+1000
+
+**Floating-point examples:**
+
 3.14
-1e10
-0b1010
-0xff
+2.5
+0.001
 
+**Hexadecimal integer examples:**
 
-Rules
+HEX FF
+HEX face
+HEX DeAdBeEf
+HEX 8D3A28
+HEX 0
 
-• No capitalization allowed
-• No underscores inside numbers
-• Negative numbers use the operator: SUB 5 (not -5)
-• No implicit type suffixes (e.g., 42i32)
+**Hexadecimal rules:**
 
+HEX is uppercase.
+Whitespace is required between HEX and its value.
+Valid hexadecimal digits are 0-9, A-F, and a-f.
+Uppercase, lowercase, and mixed-case hexadecimal digits are permitted.
+The # prefix is not used.
+Hexadecimal values are represented using NXD's existing int type.
+Values must fit within the supported signed 64-bit integer range.
+Hexadecimal values may represent colors, bitmasks, or other numeric data, but HEX does not define a color type.
+General numeric rules:
 
-This keeps NXD consistent and easy to tokenize.
+Numeric literals do not contain underscores.
+Negative values use the unary NEG operator.
+Binary subtraction uses SUB.
+Numeric literals do not use implicit type suffixes.
 
+**Examples:**
 
-String Literals
+LET VALUE SET 42
+LET NEGATIVE_VALUE SET NEG 5
+LET DIFFERENCE SET 10 SUB NEG 5
+LET COLOR_VALUE SET HEX FF5733
+ 
+ ---
+
+### String Literals
 
 Strings are lowercase unless they contain user data.
 

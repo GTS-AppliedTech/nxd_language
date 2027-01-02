@@ -1,0 +1,6 @@
+MODULE HEX_INVALID
+
+    LET VALUE SET HEX FACEG
+    RETURN VALUE
+
+    // expected S3001 'G'

@@ -1783,7 +1783,10 @@ impl Parser {
             return Ok(expr);
         }
 
-        if matches!(token.kind, TokenKind::Number | TokenKind::String) {
+        if matches!(
+            token.kind,
+            TokenKind::Number | TokenKind::String | TokenKind::HexLiteral
+        ) {
             return Ok(AstExpr::Literal(self.parse_literal()?));
         }
 
@@ -1914,6 +1917,25 @@ impl Parser {
 
     pub fn parse_literal(&mut self) -> Result<AstLiteral, ParserError> {
         let token = self.current().expect("parse_literal called at EOF");
+
+        if token.kind == TokenKind::HexLiteral {
+            let value = self.eat(Some(TokenKind::HexLiteral), None)?;
+
+            let digits = value.lexeme.strip_prefix("HEX").unwrap().trim();
+
+            let parsed = i64::from_str_radix(digits, 16).map_err(|_| {
+                ParserError::new(
+                    "NXD-P1009-02",
+                    format!(
+                        "NXD-P1009-02: Invalid hexadecimal literal: {}",
+                        value.lexeme
+                    ),
+                    value.span(),
+                )
+            })?;
+
+            return Ok(AstLiteral::Int(parsed));
+        }
 
         if token.kind == TokenKind::Number {
             let value = self.eat(Some(TokenKind::Number), None)?;

@@ -1,0 +1,6 @@
+MODULE HEX_MISSING
+
+    LET VALUE SET HEX
+    RETURN VALUE
+
+    // expected S3001 'HEX'
