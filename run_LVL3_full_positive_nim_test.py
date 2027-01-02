@@ -1,7 +1,7 @@
 import subprocess
 
 TEST_ID = [
-    "st005",
+    "st079",
 ]
 
 

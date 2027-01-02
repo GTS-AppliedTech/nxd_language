@@ -1,6 +1,12 @@
 {
   "module": {
     "name": "TEST",
+    "name_span": {
+      "line": 1,
+      "column": 8,
+      "end_line": 1,
+      "end_column": 12
+    },
     "imports": []
   },
   "types": [],
@@ -26,6 +32,12 @@
               "Literal": {
                 "Int": 10
               }
+            },
+            "span": {
+              "line": 4,
+              "column": 11,
+              "end_line": 4,
+              "end_column": 12
             }
           }
         },
@@ -34,13 +46,25 @@
             "name": "X",
             "value": {
               "Unary": {
-                "kind": "SUB",
+                "kind": "NEG",
                 "expr": {
                   "Literal": {
                     "Int": 5
                   }
+                },
+                "span": {
+                  "line": 5,
+                  "column": 15,
+                  "end_line": 5,
+                  "end_column": 18
                 }
               }
+            },
+            "span": {
+              "line": 5,
+              "column": 9,
+              "end_line": 5,
+              "end_column": 10
             }
           }
         },
@@ -51,6 +75,12 @@
               "Literal": {
                 "Float": 2.5
               }
+            },
+            "span": {
+              "line": 6,
+              "column": 9,
+              "end_line": 6,
+              "end_column": 10
             }
           }
         },

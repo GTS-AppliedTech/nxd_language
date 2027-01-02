@@ -1,6 +1,12 @@
 {
   "module": {
     "name": "TEST",
+    "name_span": {
+      "line": 1,
+      "column": 8,
+      "end_line": 1,
+      "end_column": 12
+    },
     "imports": []
   },
   "types": [],
@@ -21,16 +27,28 @@
       "body": [
         {
           "Let": {
-            "name": "NEG",
+            "name": "NEG_VALUE",
             "value": {
               "Unary": {
-                "kind": "SUB",
+                "kind": "NEG",
                 "expr": {
                   "Literal": {
                     "Int": 5
                   }
+                },
+                "span": {
+                  "line": 4,
+                  "column": 23,
+                  "end_line": 4,
+                  "end_column": 26
                 }
               }
+            },
+            "span": {
+              "line": 4,
+              "column": 9,
+              "end_line": 4,
+              "end_column": 10
             }
           }
         },
@@ -41,6 +59,12 @@
               "Literal": {
                 "Float": 3.14
               }
+            },
+            "span": {
+              "line": 5,
+              "column": 9,
+              "end_line": 5,
+              "end_column": 10
             }
           }
         },
@@ -51,12 +75,12 @@
               "args": [
                 {
                   "Var": {
-                    "name": "NEG",
+                    "name": "NEG_VALUE",
                     "span": {
                       "line": 7,
                       "column": 13,
                       "end_line": 7,
-                      "end_column": 16
+                      "end_column": 22
                     }
                   }
                 }

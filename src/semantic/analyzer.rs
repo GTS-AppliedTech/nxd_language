@@ -80,9 +80,15 @@ impl Analyzer {
     fn current_scope_id(&self) -> usize {
         *self.active_scope_ids.last().unwrap_or(&0)
     }
+
     pub fn analyze(&mut self, ir: &IRRoot) -> Result<(), SemanticError> {
         self.analyze_module(&ir.module)?;
         self.analyze_types(&ir.types)?;
+
+        for stmt in &ir.statements {
+            self.analyze_statement(stmt, false, "")?;
+        }
+
         self.analyze_functions(&ir.functions)?;
         Ok(())
     }
@@ -782,6 +788,18 @@ impl Analyzer {
                         check_ownership(OwnershipOp::Borrow, &inner)?;
 
                         Ok(inner)
+                    }
+
+                    "NEG" => {
+                        if matches!(inner.as_str(), "int" | "float") {
+                            Ok(inner)
+                        } else {
+                            Err(SemanticError::UnsupportedUnaryOperator {
+                                operator: unary.kind.clone(),
+                                operand_type: inner,
+                                span: Some(unary.span.clone()),
+                            })
+                        }
                     }
 
                     _ => Ok(inner),

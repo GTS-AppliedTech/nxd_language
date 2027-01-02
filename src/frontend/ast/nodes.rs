@@ -332,6 +332,7 @@ pub struct AstBinary {
 pub struct AstUnary {
     pub kind: String,
     pub expr: Box<AstExpr>,
+    pub span: SourceSpan,
 }
 
 #[derive(Clone, Debug)]

@@ -55,7 +55,14 @@ pub fn compile_to_ir(src: &str) -> Result<IRRoot, Box<dyn std::error::Error>> {
 
         functions: ast_functions.iter().map(lower_function).collect(),
 
-        statements: Vec::new(),
+        statements: ast_module
+            .body
+            .iter()
+            .filter_map(|node| match node {
+                AstNode::Statement(stmt) => Some(lower_statement(stmt)),
+                _ => None,
+            })
+            .collect(),
     };
 
     Ok(ir_root)

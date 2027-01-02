@@ -258,10 +258,10 @@ pub fn lower_expr(ast: &AstExpr) -> IRExpr {
 
         AstExpr::Unary(op) => IRExpr::Unary(Box::new(IRUnaryOp {
             kind: op.kind.clone(),
-
             expr: Box::new(lower_expr(&op.expr)),
+            span: op.span.clone(),
         })),
-
+        
         AstExpr::Call(call) => IRExpr::Call {
             func: call.func.clone(),
 

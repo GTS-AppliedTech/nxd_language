@@ -1,0 +1,6 @@
+MODULE NEG_NONE_INVALID
+
+    LET VALUE SET NEG none
+    RETURN VALUE
+
+    // expected S3002-03 none

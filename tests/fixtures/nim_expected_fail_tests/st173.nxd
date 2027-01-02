@@ -1,0 +1,6 @@
+MODULE NEG_BOOL_INVALID
+
+    LET VALUE SET NEG true
+    RETURN VALUE
+
+    // expected S3002-03 bool

@@ -76,6 +76,10 @@ pub fn unwrap_channel_type(ty: &str) -> Option<String> {
         .map(|value| value.to_string())
 }
 
+pub fn is_numeric_type(ty: &str) -> bool {
+    matches!(ty, "int" | "float")
+}
+
 pub fn arithmetic_result_type(
     operator: &str,
     left: &str,

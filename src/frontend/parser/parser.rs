@@ -1752,15 +1752,19 @@ impl Parser {
             if let Some(token) = self.current() {
                 if matches!(
                     token.lexeme.as_str(),
-                    "MOVE" | "CLONE" | "BORROW" | "NOT" | "SUB"
+                    "MOVE" | "CLONE" | "BORROW" | "NOT" | "NEG"
                 ) {
-                    let op = self.eat(Some(TokenKind::Op), None)?.lexeme;
+                    let token = self.eat(Some(TokenKind::Op), None)?;
+
+                    let span = token.span();
+                    let op = token.lexeme;
 
                     let expr = self.parse_member_access()?;
 
                     return Ok(AstExpr::Unary(Box::new(AstUnary {
                         kind: op,
                         expr: Box::new(expr),
+                        span,
                     })));
                 }
             }

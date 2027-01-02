@@ -253,6 +253,7 @@ pub struct IRObjectInit {
 pub struct IRUnaryOp {
     pub kind: String, // NOT
     pub expr: Box<IRExpr>,
+    pub span: SourceSpan,
 }
 // ===============================
 // IR LITERALS

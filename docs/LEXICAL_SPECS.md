@@ -303,6 +303,7 @@ Arithmetic Operators
 • MUL — multiplication
 • DIV — division
 • MOD — modulo
+- NEG - numeric negation
 .
 
 Assignment Operators

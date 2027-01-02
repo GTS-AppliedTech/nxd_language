@@ -94,7 +94,7 @@ pub const TOKEN_SPEC: &[TokenRule] = &[
     },
     TokenRule {
         kind: TokenKind::Op,
-        pattern: r"ADD|SUB|MUL|DIV|MOD|EQ|NEQ|GTE|LTE|GT|LT|AND|OR|NOT|AS|IS|PIPE|MOVE|CLONE|BORROW",
+        pattern: r"ADD|SUB|MUL|DIV|MOD|EQ|NEG|NEQ|GTE|LTE|GT|LT|AND|OR|NOT|AS|IS|PIPE|MOVE|CLONE|BORROW",
     },
     TokenRule {
         kind: TokenKind::Ident,

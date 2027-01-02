@@ -17,6 +17,12 @@ pub enum SemanticError {
         end_column: u32,
     },
 
+    UnsupportedUnaryOperator {
+        operator: String,
+        operand_type: String,
+        span: Option<SourceSpan>,
+    },
+
     UndefinedSymbol {
         name: String,
         line: u32,
@@ -141,6 +147,8 @@ impl SemanticError {
 
             SemanticError::UnsupportedBinaryOperator { .. } => "NXD-S3002-02",
 
+            SemanticError::UnsupportedUnaryOperator { .. } => "NXD-S3002-03",
+
             // ==================================================
             // ========== S3003 exists but generic constraints ==
             // ========== are not implemented yet. ==============
@@ -167,6 +175,9 @@ impl SemanticError {
             SemanticError::TypeMismatch {
                 span: Some(span), ..
             }
+            | SemanticError::UnsupportedUnaryOperator {
+                span: Some(span), ..
+            }
             | SemanticError::InvalidMatchVariant { span, .. } => span.line,
             SemanticError::IncompatibleMatchPattern { span, .. } => span.line,
 
@@ -180,6 +191,9 @@ impl SemanticError {
             | SemanticError::UnsupportedBinaryOperator { column, .. } => *column,
 
             SemanticError::TypeMismatch {
+                span: Some(span), ..
+            }
+            | SemanticError::UnsupportedUnaryOperator {
                 span: Some(span), ..
             }
             | SemanticError::InvalidMatchVariant { span, .. } => span.column,
@@ -197,6 +211,9 @@ impl SemanticError {
             SemanticError::TypeMismatch {
                 span: Some(span), ..
             }
+            | SemanticError::UnsupportedUnaryOperator {
+                span: Some(span), ..
+            }
             | SemanticError::InvalidMatchVariant { span, .. } => span.end_line,
             SemanticError::IncompatibleMatchPattern { span, .. } => span.end_line,
 
@@ -210,6 +227,9 @@ impl SemanticError {
             | SemanticError::UnsupportedBinaryOperator { end_column, .. } => *end_column,
 
             SemanticError::TypeMismatch {
+                span: Some(span), ..
+            }
+            | SemanticError::UnsupportedUnaryOperator {
                 span: Some(span), ..
             }
             | SemanticError::InvalidMatchVariant { span, .. } => span.end_column,
@@ -241,6 +261,16 @@ impl SemanticError {
             } => {
                 format!(
                     "NXD-S3002-02: Operator '{}' does not support operands of type '{}'",
+                    operator, operand_type
+                )
+            }
+            SemanticError::UnsupportedUnaryOperator {
+                operator,
+                operand_type,
+                ..
+            } => {
+                format!(
+                    "NXD-S3002-03: Unary operator '{}' does not support operand type '{}'",
                     operator, operand_type
                 )
             }

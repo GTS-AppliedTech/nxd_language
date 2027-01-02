@@ -1,0 +1,52 @@
+{
+  "module": {
+    "name": "ANONYMOUS",
+    "name_span": {
+      "line": 0,
+      "column": 0,
+      "end_line": 0,
+      "end_column": 0
+    },
+    "imports": []
+  },
+  "types": [],
+  "traits": [],
+  "impls": [],
+  "functions": [],
+  "statements": [
+    {
+      "Expr": {
+        "Unary": {
+          "kind": "NEG",
+          "expr": {
+            "Binary": {
+              "kind": "ADD",
+              "left": {
+                "Literal": {
+                  "Int": 5
+                }
+              },
+              "right": {
+                "Literal": {
+                  "Int": 3
+                }
+              },
+              "span": {
+                "line": 1,
+                "column": 8,
+                "end_line": 1,
+                "end_column": 11
+              }
+            }
+          },
+          "span": {
+            "line": 1,
+            "column": 1,
+            "end_line": 1,
+            "end_column": 4
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+MODULE NEG_INVALID
+
+    LET VALUE SET NEG "hello"
+    RETURN VALUE
+
+    // expected S3002-03 string
