@@ -37,20 +37,25 @@ pub fn emit_function(f: &IRFunction) -> String {
 
     // body
     for stmt in &f.body {
-        out.push_str(&emit_statement(stmt));
-    }
+        let emitted = emit_statement(stmt);
 
+        for line in emitted.lines() {
+            out.push_str("  ");
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
     out
 }
 
 pub fn emit_statement(stmt: &IRStatement) -> String {
     match stmt {
         IRStatement::Let { name, value, .. } => {
-            format!("var {} = {}\n", name.to_lowercase(), value)
+            format!("var {} = {}\n", name.to_lowercase(), emit_expr(value))
         }
 
         IRStatement::Const { name, value, .. } => {
-            format!("  let {} = {}\n", name.to_lowercase(), value)
+            format!("let {} = {}\n", name.to_lowercase(), emit_expr(value))
         }
 
         IRStatement::Move(movenode) => {

@@ -50,10 +50,7 @@ fn registers_enum_and_union_variants() {
 fn neg_accepts_numeric_operands() {
     let mut analyzer = Analyzer::new(TraitRegistry::new());
 
-    let cases = [
-        (IRLiteral::Int(5), "int"),
-        (IRLiteral::Float(2.5), "float"),
-    ];
+    let cases = [(IRLiteral::Int(5), "int"), (IRLiteral::Float(2.5), "float")];
 
     for (literal, expected_type) in cases {
         let expr = IRExpr::Unary(Box::new(IRUnaryOp {
@@ -64,7 +61,7 @@ fn neg_accepts_numeric_operands() {
                 column: 15,
                 end_line: 2,
                 end_column: 18,
-            }
+            },
         }));
 
         let result = analyzer.analyze_expr(&expr, false);
@@ -92,7 +89,7 @@ fn neg_rejects_non_numeric_operands() {
                 column: 15,
                 end_line: 2,
                 end_column: 18,
-            }
+            },
         }));
 
         let result = analyzer.analyze_expr(&expr, false);

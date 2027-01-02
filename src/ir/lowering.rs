@@ -261,7 +261,7 @@ pub fn lower_expr(ast: &AstExpr) -> IRExpr {
             expr: Box::new(lower_expr(&op.expr)),
             span: op.span.clone(),
         })),
-        
+
         AstExpr::Call(call) => IRExpr::Call {
             func: call.func.clone(),
 
